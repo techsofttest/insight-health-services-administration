@@ -25,7 +25,7 @@ export default function PatientDetailPage() {
 
     const [patients, setPatients] = useState<Patient[]>([]);
     const [patient, setPatient] = useState<Patient | null>(null);
-    const [activeTab, setActiveTab] = useState<"profile" | "history" | "records">("profile");
+    const [activeTab, setActiveTab] = useState<"profile" | "upcoming" | "past" | "records">("profile");
     const [filterDate, setFilterDate] = useState<string>("");
     const [showNotesDetail, setShowNotesDetail] = useState(false);
 
@@ -167,10 +167,16 @@ export default function PatientDetailPage() {
                         Profile Details
                     </button>
                     <button
-                        onClick={() => setActiveTab("history")}
-                        className={`mr-6 border-b-2 pb-3 transition-colors ${activeTab === "history" ? "border-brand text-brand dark:text-white" : "border-transparent text-foreground/70 hover:text-foreground/90"}`}
+                        onClick={() => setActiveTab("upcoming")}
+                        className={`mr-6 border-b-2 pb-3 transition-colors ${activeTab === "upcoming" ? "border-brand text-brand dark:text-white" : "border-transparent text-foreground/70 hover:text-foreground/90"}`}
                     >
-                        Appointments
+                        Upcoming
+                    </button>
+                    <button
+                        onClick={() => setActiveTab("past")}
+                        className={`mr-6 border-b-2 pb-3 transition-colors ${activeTab === "past" ? "border-brand text-brand dark:text-white" : "border-transparent text-foreground/70 hover:text-foreground/90"}`}
+                    >
+                        Past Records
                     </button>
                     <button
                         onClick={() => setActiveTab("records")}
@@ -255,11 +261,11 @@ export default function PatientDetailPage() {
                     </div>
                 )}
 
-                {/* HISTORY TAB */}
-                {activeTab === "history" && (
+                {/* UPCOMING TAB */}
+                {activeTab === "upcoming" && (
                     <div className="flex flex-col gap-8 animate-in fade-in">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
-                            <h2 className="text-lg font-bold text-foreground">Appointment Logs</h2>
+                            <h2 className="text-lg font-bold text-foreground">Upcoming Appointments</h2>
                             <div className="flex items-center gap-2 self-end sm:self-auto">
                                 <label className="text-sm font-bold text-foreground">Filter by Date:</label>
                                 <input
@@ -279,72 +285,86 @@ export default function PatientDetailPage() {
                             </div>
                         </div>
 
-                        {/* Upcoming */}
-                        <div>
-                            <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-foreground/60 flex items-center gap-2">
-                                <CalendarIcon className="h-4 w-4" /> Upcoming
-                            </h3>
-                            <div className="space-y-3">
-                                {patient.history.future.filter(apt => !filterDate || apt.date === filterDate).length === 0 ? (
-                                    <p className="text-sm text-foreground/60 font-medium">No upcoming appointments{filterDate && ' on this date'}.</p>
-                                ) : (
-                                    patient.history.future
-                                        .filter(apt => !filterDate || apt.date === filterDate)
-                                        .map(apt => {
-                                            const financials = getAptFinancials(apt);
-                                            return (
-                                                <div key={apt.id} className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border border-black/[.15] dark:border-white/[.22] p-4 gap-4 sm:gap-0">
-                                                    <div>
-                                                        <p className="text-sm font-bold text-foreground">{apt.services.join(", ")}</p>
-                                                        <div className="flex flex-wrap items-center gap-3 mt-1.5">
-                                                            <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><CalendarIcon className="h-3.5 w-3.5" /> {apt.date}</span>
-                                                            {apt.time && <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><Clock className="h-3.5 w-3.5" /> {apt.time}</span>}
-                                                            <span className="flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-500"><Check className="h-3.5 w-3.5" /> Paid: £{financials.paid}</span>
-                                                            {financials.pending > 0 && (
-                                                                <span className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-500"><AlertCircle className="h-3.5 w-3.5" /> Pending: £{financials.pending}</span>
-                                                            )}
-                                                        </div>
+                        <div className="space-y-3">
+                            {patient.history.future.filter(apt => !filterDate || apt.date === filterDate).length === 0 ? (
+                                <p className="text-sm text-foreground/60 font-medium">No upcoming appointments{filterDate && ' on this date'}.</p>
+                            ) : (
+                                patient.history.future
+                                    .filter(apt => !filterDate || apt.date === filterDate)
+                                    .map(apt => {
+                                        const financials = getAptFinancials(apt);
+                                        return (
+                                            <div key={apt.id} className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border border-black/[.15] dark:border-white/[.22] p-4 gap-4 sm:gap-0">
+                                                <div>
+                                                    <p className="text-sm font-bold text-foreground">{apt.services.join(", ")}</p>
+                                                    <div className="flex flex-wrap items-center gap-3 mt-1.5">
+                                                        <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><CalendarIcon className="h-3.5 w-3.5" /> {apt.date}</span>
+                                                        {apt.time && <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><Clock className="h-3.5 w-3.5" /> {apt.time}</span>}
+                                                        <span className="flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-500"><Check className="h-3.5 w-3.5" /> Paid: £{financials.paid}</span>
+                                                        {financials.pending > 0 && (
+                                                            <span className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-500"><AlertCircle className="h-3.5 w-3.5" /> Pending: £{financials.pending}</span>
+                                                        )}
                                                     </div>
-                                                    {getStatusBadge(apt.status)}
                                                 </div>
-                                            );
-                                        })
+                                                {getStatusBadge(apt.status)}
+                                            </div>
+                                        );
+                                    })
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {/* PAST RECORDS TAB */}
+                {activeTab === "past" && (
+                    <div className="flex flex-col gap-8 animate-in fade-in">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+                            <h2 className="text-lg font-bold text-foreground">Past Records</h2>
+                            <div className="flex items-center gap-2 self-end sm:self-auto">
+                                <label className="text-sm font-bold text-foreground">Filter by Date:</label>
+                                <input
+                                    type="date"
+                                    value={filterDate}
+                                    onChange={(e) => setFilterDate(e.target.value)}
+                                    className="rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22]"
+                                />
+                                {filterDate && (
+                                    <button
+                                        onClick={() => setFilterDate("")}
+                                        className="text-xs font-bold text-red-500 hover:text-red-600 transition-colors"
+                                    >
+                                        Clear
+                                    </button>
                                 )}
                             </div>
                         </div>
 
-                        {/* Past Records */}
-                        <div>
-                            <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-foreground/60 flex items-center gap-2">
-                                <Clock className="h-4 w-4" /> Past Records
-                            </h3>
-                            <div className="space-y-3 max-h-96 overflow-y-auto thin-scrollbar pr-2">
-                                {patient.history.past.filter(apt => !filterDate || apt.date === filterDate).length === 0 ? (
-                                    <p className="text-sm text-foreground/60 font-medium">No past records{filterDate && ' on this date'}.</p>
-                                ) : (
-                                    patient.history.past
-                                        .filter(apt => !filterDate || apt.date === filterDate)
-                                        .map(apt => {
-                                            const financials = getAptFinancials(apt);
-                                            return (
-                                                <div key={apt.id} className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border border-black/[.15] dark:border-white/[.22] p-4 gap-4 sm:gap-0 bg-black/[.01] dark:bg-white/[.01]">
-                                                    <div>
-                                                        <p className="text-sm font-bold text-foreground">{apt.services.join(", ")}</p>
-                                                        <div className="flex flex-wrap items-center gap-3 mt-1.5">
-                                                            <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><CalendarIcon className="h-3.5 w-3.5" /> {apt.date}</span>
-                                                            {apt.time && <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><Clock className="h-3.5 w-3.5" /> {apt.time}</span>}
-                                                            <span className="flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-500"><Check className="h-3.5 w-3.5" /> Paid: £{financials.paid}</span>
-                                                            {financials.pending > 0 && (
-                                                                <span className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-500"><AlertCircle className="h-3.5 w-3.5" /> Pending: £{financials.pending}</span>
-                                                            )}
-                                                        </div>
+                        <div className="space-y-3 max-h-96 overflow-y-auto thin-scrollbar pr-2">
+                            {patient.history.past.filter(apt => !filterDate || apt.date === filterDate).length === 0 ? (
+                                <p className="text-sm text-foreground/60 font-medium">No past records{filterDate && ' on this date'}.</p>
+                            ) : (
+                                patient.history.past
+                                    .filter(apt => !filterDate || apt.date === filterDate)
+                                    .map(apt => {
+                                        const financials = getAptFinancials(apt);
+                                        return (
+                                            <div key={apt.id} className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border border-black/[.15] dark:border-white/[.22] p-4 gap-4 sm:gap-0 bg-black/[.01] dark:bg-white/[.01]">
+                                                <div>
+                                                    <p className="text-sm font-bold text-foreground">{apt.services.join(", ")}</p>
+                                                    <div className="flex flex-wrap items-center gap-3 mt-1.5">
+                                                        <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><CalendarIcon className="h-3.5 w-3.5" /> {apt.date}</span>
+                                                        {apt.time && <span className="flex items-center gap-1 text-xs text-foreground/80 font-medium"><Clock className="h-3.5 w-3.5" /> {apt.time}</span>}
+                                                        <span className="flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-500"><Check className="h-3.5 w-3.5" /> Paid: £{financials.paid}</span>
+                                                        {financials.pending > 0 && (
+                                                            <span className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-500"><AlertCircle className="h-3.5 w-3.5" /> Pending: £{financials.pending}</span>
+                                                        )}
                                                     </div>
-                                                    {getStatusBadge(apt.status)}
                                                 </div>
-                                            );
-                                        })
-                                )}
-                            </div>
+                                                {getStatusBadge(apt.status)}
+                                            </div>
+                                        );
+                                    })
+                            )}
                         </div>
                     </div>
                 )}
