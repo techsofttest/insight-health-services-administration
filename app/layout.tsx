@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import AnimatedBackground from "@/components/global/AnimatedBackground";
+import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,9 +27,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-transparent">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <AnimatedBackground />
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
+
