@@ -11,7 +11,8 @@ import {
     FileCheck2,
     Clock,
     ShieldBan,
-    Activity
+    Activity,
+    Plus
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,9 @@ function ClinicalNotesContent() {
 
     const [isSaving, setIsSaving] = useState(false);
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
+
+    const [allergiesList, setAllergiesList] = useState<string[]>(["Penicillin"]);
+    const [newAllergyInput, setNewAllergyInput] = useState("");
 
     const [formData, setFormData] = useState<ClinicalNoteForm>({
         subjective: "",
@@ -119,10 +123,14 @@ function ClinicalNotesContent() {
                     </div>
 
                     <div className="flex items-center gap-4">
-                        {patientContext.allergies.length > 0 && (
-                            <div className="flex items-center gap-1.5 rounded-full border border-zinc- bg-zinc- px-3 py-1.5 text-xs font-bold text-zinc- dark:border-zinc-/50 dark:bg-zinc-/30 dark:text-zinc-">
-                                <AlertCircle className="h-3 w-3" />
-                                Allergies: {patientContext.allergies.join(", ")}
+                        {allergiesList.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {allergiesList.map((allergy, idx) => (
+                                    <div key={idx} className="flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[10px] font-bold text-red-700 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-400">
+                                        <AlertCircle className="h-3 w-3" />
+                                        {allergy}
+                                    </div>
+                                ))}
                             </div>
                         )}
 
@@ -146,6 +154,72 @@ function ClinicalNotesContent() {
             {/* Main Clinical Form */}
             <div className="mx-auto w-full max-w-5xl flex-1 overflow-y-auto thin-scrollbar p-8 thin-scrollbar ">
                 <form onSubmit={handleSignAndLock} className="flex flex-col gap-8">
+
+                    {/* Section: Allergies */}
+                    <div className="flex flex-col gap-6 rounded-xl border border-black/[.15] bg-white dark:bg-zinc-900 p-8 dark:border-white/[.22] dark:bg-zinc-900">
+                        <div className="flex items-center gap-2 border-b border-black/[.04] pb-4 dark:border-white/[.04]">
+                            <AlertCircle className="h-5 w-5 text-red-500" />
+                            <h2 className="text-lg font-semibold tracking-tight text-foreground">Patient Allergies</h2>
+                        </div>
+
+                        <div className="grid gap-6 md:grid-cols-2">
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-foreground/80">
+                                    Add Allergy Medicine
+                                </label>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={newAllergyInput}
+                                        onChange={(e) => setNewAllergyInput(e.target.value)}
+                                        placeholder="e.g. Penicillin, Latex, Nuts"
+                                        className="w-full h-10 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        icon={Plus}
+                                        className="h-10 px-3"
+                                        onClick={() => {
+                                            if (newAllergyInput.trim()) {
+                                                setAllergiesList([...allergiesList, newAllergyInput.trim()]);
+                                                setNewAllergyInput("");
+                                            }
+                                        }}
+                                    >
+                                        Add
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-foreground/80 block">
+                                    Active Allergies List
+                                </label>
+                                <div className="flex flex-wrap gap-2 p-3 min-h-[40px] rounded-md border border-dashed border-black/[.15] dark:border-white/[.22] bg-black/[.01] dark:bg-white/[.01]">
+                                    {allergiesList.length === 0 ? (
+                                        <span className="text-xs text-foreground/40 font-medium">No allergies reported.</span>
+                                    ) : (
+                                        allergiesList.map((allergy, index) => (
+                                            <span
+                                                key={index}
+                                                className="inline-flex items-center gap-1.5 rounded-full bg-red-100 dark:bg-red-950/30 text-red-800 dark:text-red-400 px-2.5 py-1 text-xs font-semibold"
+                                            >
+                                                {allergy}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setAllergiesList(allergiesList.filter((_, i) => i !== index))}
+                                                    className="hover:text-red-900 dark:hover:text-red-200 transition-colors font-bold ml-0.5"
+                                                >
+                                                    ×
+                                                </button>
+                                            </span>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     {/* Section: Clinical Observations (SOAP Format) */}
                     <div className="flex flex-col gap-6 rounded-xl border border-black/[.15] bg-white dark:bg-zinc-900 p-8 dark:border-white/[.22] dark:bg-zinc-900">

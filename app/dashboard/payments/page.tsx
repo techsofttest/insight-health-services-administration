@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
 import {
@@ -35,6 +36,7 @@ interface Transaction {
 }
 
 export default function FinancialLedger() {
+    const router = useRouter();
     // DEMONSTRATION ONLY: Mock role
     const [userRole, setUserRole] = useState<"super_admin" | "administrator" | "reception" | "clinician">("reception");
 
@@ -295,12 +297,15 @@ export default function FinancialLedger() {
                                         <p className="text-xs font-medium leading-relaxed text-foreground/70">
                                             Record a manual refund. This adjusts the ledger and re-calculates total clinic revenue.
                                         </p>
-                                        <div className="flex gap-2">
-                                            <Button variant="outline" size="xs" className="flex-1" icon={Undo2}>
-                                                Full Refund
-                                            </Button>
-                                            <Button variant="outline" size="xs" className="flex-1">
-                                                Partial Refund
+                                        <div className="flex">
+                                            <Button
+                                                variant="filled"
+                                                size="sm"
+                                                className="w-full justify-center"
+                                                icon={Undo2}
+                                                onClick={() => router.push(`/dashboard/payments/refunds?search=${selectedTxn.id}`)}
+                                            >
+                                                Initiate Refund
                                             </Button>
                                         </div>
                                     </div>

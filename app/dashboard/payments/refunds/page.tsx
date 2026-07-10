@@ -36,6 +36,13 @@ export default function RefundManagement() {
         if (storedRole) {
             setUserRole(storedRole);
         }
+
+        if (typeof window !== "undefined") {
+            const query = new URLSearchParams(window.location.search).get("search");
+            if (query) {
+                setSearchQuery(query);
+            }
+        }
     }, []);
 
     // Mock Database of paid transactions

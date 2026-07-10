@@ -184,34 +184,46 @@ export default function ServicesManager() {
                                         <td className="whitespace-nowrap px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 {/* Status Toggle Requirement */}
-                                                <Button
-                                                    variant="ghost"
-                                                    size="xs"
-                                                    onClick={() => toggleStatus(service.id)}
-                                                    title={service.isActive ? "Deactivate Service" : "Activate Service"}
-                                                    icon={service.isActive ? PowerOff : Power}
-                                                    className={service.isActive ? 'text-red-600 hover:text-red-500 hover:bg-zinc- dark:hover:bg-zinc-/30' : 'text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/30'}
-                                                />
+                                                <div className="relative group">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="xs"
+                                                        onClick={() => toggleStatus(service.id)}
+                                                        icon={service.isActive ? PowerOff : Power}
+                                                        className={service.isActive ? 'text-red-600 hover:text-red-500 hover:bg-zinc- dark:hover:bg-zinc-/30' : 'text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/30'}
+                                                    />
+                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
+                                                        {service.isActive ? "Deactivate" : "Activate"}
+                                                    </span>
+                                                </div>
 
                                                 {/* Duplicate Requirement */}
-                                                <Button
-                                                    variant="ghost"
-                                                    size="xs"
-                                                    onClick={() => handleDuplicate(service)}
-                                                    title="Duplicate Service"
-                                                    icon={Copy}
-                                                    className="text-foreground/50 hover:text-foreground"
-                                                />
+                                                <div className="relative group">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="xs"
+                                                        onClick={() => handleDuplicate(service)}
+                                                        icon={Copy}
+                                                        className="text-foreground/50 hover:text-foreground"
+                                                    />
+                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
+                                                        Duplicate
+                                                    </span>
+                                                </div>
 
                                                 {/* Edit Action */}
-                                                <Button
-                                                    variant="ghost"
-                                                    size="xs"
-                                                    onClick={() => openEditor(service)}
-                                                    title="Edit Service"
-                                                    icon={Edit}
-                                                    className="text-foreground/50 hover:text-foreground"
-                                                />
+                                                <div className="relative group">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="xs"
+                                                        onClick={() => openEditor(service)}
+                                                        icon={Edit}
+                                                        className="text-foreground/50 hover:text-foreground"
+                                                    />
+                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
+                                                        Edit Service
+                                                    </span>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>

@@ -355,10 +355,10 @@ export default function CalendarMatrix() {
 
                 {/* Horizontal Scroll Controls on the bottom right */}
                 <div className="flex items-center gap-2">
-                    <button type="button" onClick={scrollLeft} className="flex h-8 w-8 items-center justify-center rounded-md border border-black/[.15] dark:border-white/[.22] bg-white dark:bg-zinc-900 hover:bg-black/[.04] dark:hover:bg-white/[.04] transition-colors">
+                    <button type="button" onClick={scrollLeft} className="flex h-8 w-8 items-center justify-center rounded-md bg-[#3C43EC] text-white hover:bg-[#3C43EC]/90 transition-colors">
                         <ChevronLeft className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={scrollRight} className="flex h-8 w-8 items-center justify-center rounded-md border border-black/[.15] dark:border-white/[.22] bg-white dark:bg-zinc-900 hover:bg-black/[.04] dark:hover:bg-white/[.04] transition-colors">
+                    <button type="button" onClick={scrollRight} className="flex h-8 w-8 items-center justify-center rounded-md bg-[#3C43EC] text-white hover:bg-[#3C43EC]/90 transition-colors">
                         <ChevronRight className="h-4 w-4" />
                     </button>
                 </div>

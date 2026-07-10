@@ -109,7 +109,7 @@ export default function ClinicianSchedule() {
                 {appointments.map((apt) => (
                     <div
                         key={apt.id}
-                        className={`group relative flex flex-col gap-4 rounded-xl border border-black/[.15] bg-white dark:bg-zinc-900 p-6 transition-all hover: dark:border-white/[.22] dark:bg-zinc-900 md:flex-row md:items-center md:justify-between ${apt.status === "Checked-In" ? "ring-2 ring-brand/20 dark:ring-brand/40" : ""
+                        className={`group relative flex flex-col gap-4 rounded-xl border border-black/[.15] bg-white dark:bg-zinc-900 p-6 transition-all hover: dark:border-white/[.22] dark:bg-zinc-900 md:flex-row md:items-center md:justify-between ${apt.status === "Checked-In" ? "bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800/40 ring-2 ring-blue-500/20" : ""
                             }`}
                     >
                         {/* Timeline Indicator Line (Mobile Hidden) */}

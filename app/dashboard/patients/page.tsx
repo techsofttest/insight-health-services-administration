@@ -77,30 +77,26 @@ export default function PatientCRM() {
             <div className="flex flex-col w-full">
                 {/* Header & Search */}
                 <div className="flex flex-col gap-4 border-b border-black/[.15] p-8 dark:border-white/[.22]">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <h1 className="text-3xl font-semibold tracking-tight text-foreground">Patient Database</h1>
                             <p className="mt-1 text-sm text-foreground/60">Manage profiles, history, and medical vaults.</p>
                         </div>
-                        <Button variant="filled" icon={Plus} onClick={() => router.push("/dashboard/appointments/new")}>
-                            New Appointment
-                        </Button>
-                    </div>
-
-                    <div className="mt-4 flex gap-3">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
-                            <input
-                                type="text"
-                                placeholder="Search by Name, Email, Phone, or Reference ID..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-4 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
-                            />
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <div className="relative w-64 md:w-80">
+                                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
+                                <input
+                                    type="text"
+                                    placeholder="Search by Name, Email, Phone, or Reference ID..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-4 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
+                                />
+                            </div>
+                            <Button variant="filled" icon={Plus} onClick={() => router.push("/dashboard/appointments/new")}>
+                                New Appointment
+                            </Button>
                         </div>
-                        <Button variant="outline" icon={Filter}>
-                            Filter
-                        </Button>
                     </div>
                 </div>
 
