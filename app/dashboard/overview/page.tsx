@@ -30,9 +30,9 @@ export default function OverviewDashboard() {
 
     // Mock Data for UI visualization
     const todayAppointments = [
-        { id: "APT-001", patient: "Eleanor Vance", service: "4D/5D Baby Scan", time: "09:00 AM", status: "Confirmed" },
-        { id: "APT-002", patient: "Marcus Thorne", service: "General Blood Tests", time: "09:45 AM", status: "Checked-In" },
-        { id: "APT-003", patient: "Sophia Sterling", service: "Well Woman Scan", time: "10:30 AM", status: "Pending" },
+        { id: "APT-001", patient: "Eleanor Vance", service: "4D/5D Baby Scan", time: "09:00 AM", status: "Confirmed", staff: "Dr. Sarah Jenkins" },
+        { id: "APT-002", patient: "Marcus Thorne", service: "General Blood Tests", time: "09:45 AM", status: "Checked-In", staff: "Nurse Alex Rivera" },
+        { id: "APT-003", patient: "Sophia Sterling", service: "Well Woman Scan", time: "10:30 AM", status: "Pending", staff: "Dr. Sarah Jenkins" },
     ];
 
     const alerts = [
@@ -60,12 +60,14 @@ export default function OverviewDashboard() {
                             New Appointment
                         </Button>
                     </Link>
-                    <Button variant="outline" icon={Search} className="flex-1 md:flex-none">
-                        Search Patient
-                    </Button>
-                    <Button variant="outline" icon={CreditCard} className="flex-1 md:flex-none">
+                    <Link href="/dashboard/patients?focus=search" className="flex-1 md:flex-none">
+                        <Button variant="outline" icon={Search} className="w-full h-full">
+                            Search Patient
+                        </Button>
+                    </Link>
+                    {/* <Button variant="outline" icon={CreditCard} className="flex-1 md:flex-none">
                         Pay
-                    </Button>
+                    </Button> */}
                 </div>
             </div>
 
@@ -136,11 +138,14 @@ export default function OverviewDashboard() {
                                     <div className="flex items-center gap-4">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-semibold text-foreground">{apt.patient}</span>
-                                            <span className="text-xs text-foreground/60">{apt.service}</span>
+                                            <span className="text-xs text-foreground/60">{apt.service} • <span className="font-medium text-foreground/75">{apt.staff}</span></span>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-8">
-                                        <span className="text-sm font-medium text-foreground/80">{apt.time}</span>
+                                        <span className="flex items-center gap-1.5 text-sm font-medium text-foreground/80">
+                                            <Clock className="h-3.5 w-3.5 text-foreground/50" />
+                                            {apt.time}
+                                        </span>
                                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${apt.status === "Confirmed" ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
                                             apt.status === "Checked-In" ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" :
                                                 "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
@@ -152,7 +157,9 @@ export default function OverviewDashboard() {
                             ))}
                         </div>
                         <div className="border-t border-black/[.15] p-4 text-center dark:border-white/[.22]">
-                            <Button variant="ghost" className="text-brand">View Full Calendar</Button>
+                            <Link href="/dashboard/calendar">
+                                <Button variant="ghost" className="text-brand">View Full Calendar</Button>
+                            </Link>
                         </div>
                     </div>
                 </div>

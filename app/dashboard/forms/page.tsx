@@ -33,7 +33,7 @@ export default function FormManagement() {
     ];
 
     return (
-        <div className="flex h-full w-full flex-col p-8 bg-white dark:bg-zinc-900">
+        <div className="flex h-full w-full flex-col p-8 bg-transparent">
 
             {/* Header */}
             <div className="mb-8 flex items-center justify-between">

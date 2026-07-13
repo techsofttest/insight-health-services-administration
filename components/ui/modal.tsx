@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface ModalProps {
@@ -31,6 +32,12 @@ export function Modal({
     children,
     maxWidth = "2xl",
 }: ModalProps) {
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = "hidden";
@@ -42,12 +49,15 @@ export function Modal({
         };
     }, [isOpen]);
 
-    if (!isOpen) return null;
+    if (!isOpen || !mounted) return null;
 
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    return createPortal(
+        <div 
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-white/40 dark:bg-black/40 p-4"
+            style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        >
             <div
-                className={`flex w-full ${maxWidthClasses[maxWidth]} flex-col rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 p-6 animate-in fade-in zoom-in-95 duration-200`}
+                className={`flex w-full ${maxWidthClasses[maxWidth]} flex-col rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 p-6 shadow-2xl`}
             >
                 {(title || description) && (
                     <div className="mb-6 flex flex-col space-y-2 text-center sm:text-left pr-8 relative">
@@ -74,7 +84,7 @@ export function Modal({
 
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
-

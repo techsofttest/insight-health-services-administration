@@ -32,12 +32,12 @@ const sidebarConfig = [
     { label: "Appointments", route: "/dashboard/appointments", roles: ["super_admin", "administrator", "reception"], icon: FolderHeart },
     { label: "Patient Profiles", route: "/dashboard/patients", roles: ["super_admin", "administrator", "reception"], icon: Users },
     { label: "Patient Database", route: "/dashboard/patients/clinical", roles: ["clinician"], icon: Users },
-    { label: "Clinical Notes", route: "/dashboard/clinical-notes", roles: ["clinician"], icon: Stethoscope },
+    // { label: "Clinical Notes", route: "/dashboard/clinical-notes", roles: ["clinician"], icon: Stethoscope },
     { label: "Service Catalogs", route: "/dashboard/services", roles: ["super_admin", "administrator"], icon: BriefcaseMedical },
     { label: "Staff Directories", route: "/dashboard/staff", roles: ["super_admin", "administrator"], icon: Users },
     { label: "Financial Ledgers", route: "/dashboard/payments", roles: ["super_admin", "administrator", "reception"], icon: CreditCard },
     { label: "Refund Management", route: "/dashboard/payments/refunds", roles: ["super_admin", "administrator"], icon: Undo2 },
-    { label: "Forms & Documents", route: "/dashboard/forms", roles: ["super_admin", "administrator"], icon: FileText },
+    // { label: "Forms & Documents", route: "/dashboard/forms", roles: ["super_admin", "administrator"], icon: FileText },
     { label: "System Analytics", route: "/dashboard/reports", roles: ["super_admin", "administrator"], icon: PieChart },
     { label: "Global Settings", route: "/dashboard/settings", roles: ["super_admin", "administrator"], icon: Settings },
 ];
@@ -88,7 +88,9 @@ export default function Sidebar({ userRole, firstName = "John", lastName = "Doe"
             <nav className="flex-1 space-y-1 overflow-y-auto p-4 thin-scrollbar">
                 {authorizedLinks.map((link) => {
                     const Icon = link.icon;
-                    const isActive = pathname.startsWith(link.route);
+                    const isActive = link.route === "/dashboard/payments"
+                        ? pathname === link.route
+                        : pathname.startsWith(link.route);
 
                     return (
                         <Link
@@ -118,7 +120,7 @@ export default function Sidebar({ userRole, firstName = "John", lastName = "Doe"
                         </div>
                         <Link
                             href="/login"
-                            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-600 dark:text-white/70 transition-all hover:bg-zinc- dark:hover:bg-zinc-/20 hover:text-zinc- dark:hover:text-zinc-"
+                            className="flex w-full items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm font-normal text-red-600 bg-red-50 dark:text-red-400 dark:bg-red-950/20 transition-all hover:bg-red-100 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-300"
                         >
                             <LogOut className="h-4 w-4" />
                             Logout

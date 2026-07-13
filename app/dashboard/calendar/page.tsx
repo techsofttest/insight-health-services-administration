@@ -241,7 +241,7 @@ export default function CalendarMatrix() {
                                 Filter: {selectedRole}
                             </Button>
                             {showFilterDropdown && (
-                                <div className="absolute right-0 mt-2 z-30 w-48 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 p-1 shadow-lg dark:border-white/[.22]">
+                                <div className="absolute right-0 mt-2 z-50 w-48 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 p-1 shadow-lg dark:border-white/[.22]">
                                     {["All", "Sonographer", "Clinician", "Phlebotomist"].map(role => (
                                         <button
                                             key={role}

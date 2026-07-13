@@ -640,7 +640,7 @@ export default function NewAppointmentPage() {
                             variant="filled"
                             onClick={() => setCurrentStep(prev => Math.min(3, prev + 1))}
                             disabled={
-                                (currentStep === 1 && (!patientInfo.fullName || !consent.policies || !consent.privacy || !consent.signature)) ||
+                                (currentStep === 1 && !patientInfo.fullName) ||
                                 (currentStep === 2 && (!selectedService || !selectedClinician || !selectedDate || !selectedTime))
                             }
                         >

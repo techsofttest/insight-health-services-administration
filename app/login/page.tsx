@@ -20,7 +20,11 @@ export default function Login() {
         // Persist the selected role for the demo session
         localStorage.setItem('userRole', selectedRole);
         console.log("Entering demo as:", selectedRole);
-        router.push('/dashboard/overview');
+        if (selectedRole === 'clinician') {
+            router.push('/dashboard/schedule');
+        } else {
+            router.push('/dashboard/overview');
+        }
     };
 
     return (

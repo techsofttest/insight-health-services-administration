@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +20,14 @@ export default function PatientCRM() {
     const [userRole, setUserRole] = useState<"super_admin" | "administrator" | "reception" | "clinician">("reception");
     const [patients, setPatients] = useState<Patient[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
+    const searchInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("focus") === "search" && searchInputRef.current) {
+            searchInputRef.current.focus();
+        }
+    }, []);
 
     useEffect(() => {
         const storedRole = localStorage.getItem("userRole") as "super_admin" | "administrator" | "reception" | "clinician" | null;
@@ -73,7 +81,7 @@ export default function PatientCRM() {
     }
 
     return (
-        <div className="flex h-full w-full overflow-hidden bg-slate-50 dark:bg-black">
+        <div className="flex h-full w-full overflow-hidden">
             <div className="flex flex-col w-full">
                 {/* Header & Search */}
                 <div className="flex flex-col gap-4 border-b border-black/[.15] p-8 dark:border-white/[.22]">
@@ -86,6 +94,7 @@ export default function PatientCRM() {
                             <div className="relative w-64 md:w-80">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                                 <input
+                                    ref={searchInputRef}
                                     type="text"
                                     placeholder="Search by Name, Email, Phone, or Reference ID..."
                                     value={searchQuery}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
@@ -16,7 +17,8 @@ import {
     AlertCircle,
     X,
     Check,
-    Ban
+    Ban,
+    CreditCard
 } from "lucide-react";
 
 // SRS Status Types
@@ -69,17 +71,67 @@ export default function AppointmentsManager() {
     // Security layer: Block clinical staff from this operational view
 
 
+    const generateAppointments = (): Appointment[] => {
+        const list: Appointment[] = [];
+        const patients = [
+            { id: "PAT-001", name: "Eleanor Vance" },
+            { id: "PAT-002", name: "James Holden" },
+            { id: "PAT-003", name: "Sophia Sterling" },
+            { id: "PAT-004", name: "Amos Burton" },
+            { id: "PAT-005", name: "Naomi Nagata" },
+            { id: "PAT-006", name: "Alex Kamal" },
+            { id: "PAT-007", name: "Julie Mao" },
+            { id: "PAT-008", name: "Clarissa Mao" },
+            { id: "PAT-009", name: "Bobby Draper" },
+            { id: "PAT-010", name: "Chrisjen Avasarala" },
+            { id: "PAT-011", name: "Sadavir Errinwright" },
+            { id: "PAT-012", name: "Fred Johnson" },
+        ];
+        const services = [
+            "4D/5D Baby Scan", "Well Woman Scan", "NIPT Blood Test", "Early Pregnancy Scan", 
+            "Growth Scan", "General Blood Tests", "Gender Scan", "Dating Scan", "Reassurance Scan"
+        ];
+        const clinicians = [
+            "Dr. Sarah Jenkins", "Dr. Marcus Thorne", "Tech. Anna Lewis", "Dr. Robert Chen", "Dr. Emily Taylor"
+        ];
+        const statuses: AppointmentStatus[] = [
+            "Confirmed", "Pending", "Checked-In", "Completed", "Cancelled", "No Show"
+        ];
+        
+        let idCounter = 201;
+        // Generate from July 8 (08) to July 20 (20)
+        for (let day = 8; day <= 20; day++) {
+            const dateStr = `2026-07-${String(day).padStart(2, '0')}`;
+            // 10 appointments per day
+            for (let i = 0; i < 10; i++) {
+                const hour = 9 + Math.floor(i / 2);
+                const minute = (i % 2) * 30;
+                const timeStr = `${String(hour === 12 ? 12 : hour % 12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}`;
+                
+                const patient = patients[(day * 3 + i) % patients.length];
+                const service = services[(day * 2 + i * 5) % services.length];
+                const clinician = clinicians[(day + i * 2) % clinicians.length];
+                const status = statuses[(day * i + 3) % statuses.length];
+                
+                list.push({
+                    id: `APT-${idCounter++}`,
+                    patientId: patient.id,
+                    patientName: patient.name,
+                    service,
+                    clinician,
+                    date: dateStr,
+                    time: timeStr,
+                    status,
+                    internalNotes: "",
+                    patientNotes: ""
+                });
+            }
+        }
+        return list;
+    };
+
     // Mock Database
-    const [appointments, setAppointments] = useState<Appointment[]>([
-        { id: "APT-201", patientId: "PAT-089", patientName: "Eleanor Vance", service: "4D/5D Baby Scan", clinician: "Dr. Sarah Jenkins", date: "2026-07-08", time: "09:00 AM", status: "Confirmed", internalNotes: "VIP client, ensure minimal wait time.", patientNotes: "Patient requested digital copies on USB." },
-        { id: "APT-202", patientId: "PAT-102", patientName: "James Holden", service: "Well Woman Scan", clinician: "Dr. Marcus Thorne", date: "2026-07-08", time: "10:30 AM", status: "Pending", internalNotes: "", patientNotes: "" },
-        { id: "APT-203", patientId: "PAT-045", patientName: "Sophia Sterling", service: "NIPT Blood Test", clinician: "Tech. Anna Lewis", date: "2026-07-08", time: "08:30 AM", status: "Completed", internalNotes: "", patientNotes: "" },
-        { id: "APT-204", patientId: "PAT-211", patientName: "Amos Burton", service: "Early Pregnancy Scan", clinician: "Dr. Marcus Thorne", date: "2026-07-09", time: "11:00 AM", status: "Checked-In", internalNotes: "", patientNotes: "" },
-        { id: "APT-205", patientId: "PAT-046", patientName: "Naomi Nagata", service: "Growth Scan", clinician: "Dr. Sarah Jenkins", date: "2026-07-09", time: "01:00 PM", status: "Cancelled", internalNotes: "Cancelled via phone.", patientNotes: "", cancellationReason: "Work conflict", cancellationDate: "2026-07-08", cancelledBy: "Jane Doe (Reception)" },
-        { id: "APT-206", patientId: "PAT-212", patientName: "Alex Kamal", service: "General Blood Tests", clinician: "Tech. Anna Lewis", date: "2026-07-10", time: "02:00 PM", status: "No Show", internalNotes: "", patientNotes: "" },
-        { id: "APT-207", patientId: "PAT-301", patientName: "Julie Mao", service: "4D/5D Baby Scan", clinician: "Dr. Robert Chen", date: "2026-07-07", time: "09:30 AM", status: "Confirmed", internalNotes: "", patientNotes: "" },
-        { id: "APT-208", patientId: "PAT-302", patientName: "Clarissa Mao", service: "Well Woman Scan", clinician: "Dr. Emily Taylor", date: "2026-07-07", time: "11:30 AM", status: "Pending", internalNotes: "", patientNotes: "" },
-    ]);
+    const [appointments, setAppointments] = useState<Appointment[]>(() => generateAppointments());
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedApt, setSelectedApt] = useState<Appointment | null>(null);
@@ -88,12 +140,21 @@ export default function AppointmentsManager() {
     const [editCategory, setEditCategory] = useState("Pregnancy Scans");
     const [editService, setEditService] = useState("");
 
-    // Filters
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [filterStatus, setFilterStatus] = useState<string>("All");
     const [filterCategory, setFilterCategory] = useState<string>("All");
     const [filterService, setFilterService] = useState<string>("All");
     const [filterClinician, setFilterClinician] = useState<string>("All");
+
+    const getTodayDateString = () => {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const [filterDate, setFilterDate] = useState(getTodayDateString());
 
     const uniqueClinicians = Array.from(new Set(appointments.map(a => a.clinician)));
 
@@ -114,8 +175,9 @@ export default function AppointmentsManager() {
         }
         
         const matchesClinician = filterClinician === "All" || apt.clinician === filterClinician;
+        const matchesDate = !filterDate || apt.date === filterDate;
         
-        return matchesSearch && matchesStatus && matchesService && matchesClinician;
+        return matchesSearch && matchesStatus && matchesService && matchesClinician && matchesDate;
     });
 
     useEffect(() => {
@@ -193,12 +255,14 @@ export default function AppointmentsManager() {
                             <h1 className="text-3xl font-semibold tracking-tight text-foreground">Appointments</h1>
                             <p className="mt-1 text-sm text-foreground/60">Manage bookings, modifications, and cancellations.</p>
                         </div>
-                        <Button variant="filled" icon={Plus}>
-                            New Appointment
-                        </Button>
+                        <Link href="/dashboard/appointments/new">
+                            <Button variant="filled" icon={Plus}>
+                                New Appointment
+                            </Button>
+                        </Link>
                     </div>
 
-                    <div className="mt-4 flex gap-3">
+                    <div className="mt-4 flex flex-col sm:flex-row gap-3">
                         <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                             <input
@@ -209,12 +273,23 @@ export default function AppointmentsManager() {
                                 className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-4 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
                             />
                         </div>
-                        <Button variant="outline" icon={Filter} onClick={() => {
-                            setSelectedApt(null);
-                            setIsFilterOpen(true);
-                        }}>
-                            Filter
-                        </Button>
+                        <div className="flex gap-2">
+                            <div className="relative flex-1 sm:flex-none">
+                                <CalendarIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40 pointer-events-none" />
+                                <input
+                                    type="date"
+                                    value={filterDate}
+                                    onChange={(e) => setFilterDate(e.target.value)}
+                                    className="h-10 w-full sm:w-auto rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-3 text-sm font-medium text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer"
+                                />
+                            </div>
+                            <Button variant="outline" icon={Filter} onClick={() => {
+                                setSelectedApt(null);
+                                setIsFilterOpen(true);
+                            }}>
+                                Filter
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
@@ -232,54 +307,66 @@ export default function AppointmentsManager() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-black/[.15] dark:divide-white/[.22]">
-                                {filteredAppointments.map((apt) => (
-                                    <tr
-                                        key={apt.id}
-                                        onClick={() => {
-                                            setIsFilterOpen(false);
-                                            setSelectedApt(apt);
-                                        }}
-                                        className={`cursor-pointer transition-colors hover:bg-black/[.04] dark:hover:bg-white/[.04] ${selectedApt?.id === apt.id ? "bg-brand/5 dark:bg-brand/10" : ""}`}
-                                    >
-                                        <td className="whitespace-nowrap px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs">
-                                                    {getInitials(apt.patientName)}
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="font-semibold text-foreground">{apt.patientName}</span>
-                                                    <span className="text-xs text-foreground/50">{apt.id}</span>
-                                                </div>
+                                {filteredAppointments.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} className="px-6 py-12 text-center">
+                                            <div className="flex flex-col items-center justify-center gap-2">
+                                                <CalendarIcon className="h-8 w-8 text-foreground/30" />
+                                                <p className="font-semibold text-foreground/80">No appointments scheduled</p>
+                                                <p className="text-xs text-foreground/50">Please select a different date or refine your filters.</p>
                                             </div>
-                                        </td>
-                                        <td className="whitespace-nowrap px-6 py-4">
-                                            <div className="flex flex-col">
-                                                <span className="font-medium text-foreground/90">{apt.service}</span>
-                                                <span className="text-xs text-foreground/50 flex items-center gap-1 mt-0.5">
-                                                    <Stethoscope className="h-3 w-3" /> {apt.clinician}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="whitespace-nowrap px-6 py-4">
-                                            <div className="flex flex-col">
-                                                <span className="font-medium text-foreground/90 flex items-center gap-1">
-                                                    <CalendarIcon className="h-3 w-3" /> {apt.date}
-                                                </span>
-                                                <span className="text-xs text-foreground/50 flex items-center gap-1 mt-0.5">
-                                                    <Clock className="h-3 w-3" /> {apt.time}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="whitespace-nowrap px-6 py-4">
-                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(apt.status)}`}>
-                                                {apt.status}
-                                            </span>
-                                        </td>
-                                        <td className="whitespace-nowrap px-6 py-4 text-right">
-                                            <Button variant="ghost" size="xs" icon={MoreVertical} />
                                         </td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    filteredAppointments.map((apt) => (
+                                        <tr
+                                            key={apt.id}
+                                            onClick={() => {
+                                                setIsFilterOpen(false);
+                                                setSelectedApt(apt);
+                                            }}
+                                            className={`cursor-pointer transition-colors hover:bg-black/[.04] dark:hover:bg-white/[.04] ${selectedApt?.id === apt.id ? "bg-brand/5 dark:bg-brand/10" : ""}`}
+                                        >
+                                            <td className="whitespace-nowrap px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs">
+                                                        {getInitials(apt.patientName)}
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="font-semibold text-foreground">{apt.patientName}</span>
+                                                        <span className="text-xs text-foreground/50">{apt.id}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4">
+                                                <div className="flex flex-col">
+                                                    <span className="font-medium text-foreground/90">{apt.service}</span>
+                                                    <span className="text-xs text-foreground/50 flex items-center gap-1 mt-0.5">
+                                                        <Stethoscope className="h-3 w-3" /> {apt.clinician}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4">
+                                                <div className="flex flex-col">
+                                                    <span className="font-medium text-foreground/90 flex items-center gap-1">
+                                                        <CalendarIcon className="h-3 w-3" /> {apt.date}
+                                                    </span>
+                                                    <span className="text-xs text-foreground/50 flex items-center gap-1 mt-0.5">
+                                                        <Clock className="h-3 w-3" /> {apt.time}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4">
+                                                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(apt.status)}`}>
+                                                    {apt.status}
+                                                </span>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4 text-right">
+                                                <Button variant="ghost" size="xs" icon={MoreVertical} />
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
                         </table>
                     </div>
@@ -337,6 +424,16 @@ export default function AppointmentsManager() {
                                     {selectedApt.status !== "Cancelled" && <option value="cancel_intent">Cancel Appointment</option>}
                                 </select>
                             </div>
+                        </div>
+
+                        {/* Billing / Payment Section */}
+                        <div className="flex flex-col gap-3 rounded-lg border border-black/[.15] bg-white dark:bg-zinc-900 p-4 dark:border-white/[.22] dark:bg-zinc-900">
+                            <label className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Billing Actions</label>
+                            <Link href={`/dashboard/payments?new=true&patientName=${encodeURIComponent(selectedApt.patientName)}&appointmentRef=${encodeURIComponent(selectedApt.id)}&service=${encodeURIComponent(selectedApt.service)}`}>
+                                <Button variant="outline" className="w-full flex items-center justify-center gap-2 border-brand text-brand hover:bg-[#3C43EC]/5" icon={CreditCard}>
+                                    Pay Now
+                                </Button>
+                            </Link>
                         </div>
 
                         {selectedApt.status === "Cancelled" ? (

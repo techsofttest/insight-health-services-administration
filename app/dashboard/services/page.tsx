@@ -57,13 +57,22 @@ export default function ServicesManager() {
     const [searchQuery, setSearchQuery] = useState("");
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [editingService, setEditingService] = useState<ClinicService | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState("All");
+    const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+
+    const categories = useMemo(() => {
+        const allCategories = services.map(s => s.category);
+        return ["All", ...Array.from(new Set(allCategories))];
+    }, [services]);
 
     const filteredServices = useMemo(() => {
-        return services.filter(s =>
-            s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            s.category.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-    }, [searchQuery, services]);
+        return services.filter(s => {
+            const matchesCategory = selectedCategory === "All" || s.category === selectedCategory;
+            const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                s.category.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchesCategory && matchesSearch;
+        });
+    }, [searchQuery, services, selectedCategory]);
 
     const handleDuplicate = (service: ClinicService) => {
         const duplicate: ClinicService = {
@@ -125,9 +134,27 @@ export default function ServicesManager() {
                                 className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-4 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
                             />
                         </div>
-                        <Button variant="outline" icon={Filter}>
-                            Filter
-                        </Button>
+                        <div className="relative">
+                            <Button variant="outline" icon={Filter} onClick={() => setShowFilterDropdown(!showFilterDropdown)}>
+                                Filter: {selectedCategory}
+                            </Button>
+                            {showFilterDropdown && (
+                                <div className="absolute right-0 mt-2 z-50 w-48 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 p-1 shadow-lg dark:border-white/[.22]">
+                                    {categories.map(category => (
+                                        <button
+                                            key={category}
+                                            onClick={() => {
+                                                setSelectedCategory(category);
+                                                setShowFilterDropdown(false);
+                                            }}
+                                            className="w-full rounded-md px-3 py-2 text-left text-sm text-foreground hover:bg-black/[.04] dark:hover:bg-white/[.04]"
+                                        >
+                                            {category}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -192,7 +219,7 @@ export default function ServicesManager() {
                                                         icon={service.isActive ? PowerOff : Power}
                                                         className={service.isActive ? 'text-red-600 hover:text-red-500 hover:bg-zinc- dark:hover:bg-zinc-/30' : 'text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/30'}
                                                     />
-                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
+                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[12px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
                                                         {service.isActive ? "Deactivate" : "Activate"}
                                                     </span>
                                                 </div>
@@ -206,7 +233,7 @@ export default function ServicesManager() {
                                                         icon={Copy}
                                                         className="text-foreground/50 hover:text-foreground"
                                                     />
-                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
+                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[12px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
                                                         Duplicate
                                                     </span>
                                                 </div>
@@ -220,7 +247,7 @@ export default function ServicesManager() {
                                                         icon={Edit}
                                                         className="text-foreground/50 hover:text-foreground"
                                                     />
-                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
+                                                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded bg-slate-900 dark:bg-zinc-800 px-2.5 py-1 text-[12px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 whitespace-nowrap shadow-md">
                                                         Edit Service
                                                     </span>
                                                 </div>
@@ -308,7 +335,7 @@ export default function ServicesManager() {
                                 </div>
                                 <label className="relative inline-flex cursor-pointer items-center">
                                     <input type="checkbox" defaultChecked={editingService ? editingService.isActive : true} className="peer sr-only" />
-                                    <div className="peer h-6 w-11 rounded-full bg-zinc-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white dark:bg-zinc-900 after:transition-all after:content-[''] peer-checked:bg-brand peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand/30 dark:bg-zinc-700 dark:border-gray-600"></div>
+                                    <div className="peer h-6 w-11 rounded-full bg-zinc-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white dark:bg-zinc-900 after:transition-all after:content-[''] peer-checked:bg-[#3C43EC] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#3C43EC]/30 dark:bg-zinc-700 dark:border-gray-600"></div>
                                 </label>
                             </div>
 
@@ -319,7 +346,7 @@ export default function ServicesManager() {
                         <Button
                             variant="filled"
                             onClick={() => setIsDrawerOpen(false)}
-                            className="w-full bg-foreground text-background hover:bg-foreground/90"
+                            className="w-full bg-[#3C43EC] text-white hover:bg-[#2b30c6]"
                         >
                             Save Configuration
                         </Button>

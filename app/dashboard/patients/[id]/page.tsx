@@ -130,7 +130,7 @@ export default function PatientDetailPage() {
     }
 
     return (
-        <div className="flex h-full w-full flex-col bg-slate-50 dark:bg-black p-8">
+        <div className="flex h-full w-full flex-col p-8">
             {/* Back Button */}
             <div className="mb-4">
                 <button
@@ -157,7 +157,7 @@ export default function PatientDetailPage() {
             </div>
 
             {/* Content Container */}
-            <div className="mx-auto w-full max-w-4xl bg-white dark:bg-zinc-900 border border-black/[.15] dark:border-white/[.22] rounded-2xl p-8 shadow-sm">
+            <div className="mx-auto w-full max-w-4xl bg-white dark:bg-zinc-900 border border-black/[.15] dark:border-white/[.22] rounded-2xl p-8">
                 {/* Tabs */}
                 <div className="flex text-sm font-bold border-b border-black/[.15] dark:border-white/[.22] mb-6">
                     <button

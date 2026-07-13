@@ -28,7 +28,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref
     ) => {
         // Base styles
-        const baseStyles = "inline-flex items-center justify-center gap-2 font-medium rounded-md transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+        const baseStyles = "inline-flex items-center justify-center gap-2 font-medium rounded-md transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] cursor-pointer disabled:pointer-events-none disabled:opacity-50";
 
         // Size variations
         const sizeStyles = {

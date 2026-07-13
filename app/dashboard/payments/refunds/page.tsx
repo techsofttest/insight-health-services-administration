@@ -113,10 +113,10 @@ export default function RefundManagement() {
                             <h1 className="text-3xl font-semibold tracking-tight text-foreground">Refund Controls</h1>
                             <p className="mt-1 text-sm text-foreground/60">Authorize and record manual transaction reversals.</p>
                         </div>
-                        <div className="flex items-center gap-2 rounded-full border border-zinc- bg-zinc- px-3 py-1.5 text-xs font-bold text-zinc- dark:border-zinc-/30 dark:bg-zinc-/20 dark:text-zinc-">
+                        {/* <div className="flex items-center gap-2 rounded-full border border-zinc- bg-zinc- px-3 py-1.5 text-xs font-bold text-zinc- dark:border-zinc-/30 dark:bg-zinc-/20 dark:text-zinc-">
                             <ShieldAlert className="h-4 w-4" />
                             Admin Secured
-                        </div>
+                        </div> */}
                     </div>
 
                     <div className="relative mt-2 flex w-full max-w-lg items-center">

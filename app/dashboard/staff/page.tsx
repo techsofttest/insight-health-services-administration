@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
+import { Modal } from "@/components/ui/modal";
 import {
     Search,
     Plus,
@@ -80,6 +81,23 @@ export default function StaffManagement() {
     const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
     const [newHoliday, setNewHoliday] = useState("");
     const [newUnavailable, setNewUnavailable] = useState("");
+    const [showStatusModal, setShowStatusModal] = useState(false);
+    const [modalSearchQuery, setModalSearchQuery] = useState("");
+    const [modalRoleFilter, setModalRoleFilter] = useState("All");
+    const [roleFilter, setRoleFilter] = useState("All");
+    const [statusFilter, setStatusFilter] = useState("All");
+
+    const toggleStaffActive = (id: string) => {
+        setStaffList(prev => prev.map(s => s.id === id ? { ...s, isActive: !s.isActive } : s));
+    };
+
+    const modalFilteredStaff = useMemo(() => {
+        return staffList.filter(s => {
+            const matchesSearch = s.name.toLowerCase().includes(modalSearchQuery.toLowerCase());
+            const matchesRole = modalRoleFilter === "All" || s.role === modalRoleFilter;
+            return matchesSearch && matchesRole;
+        });
+    }, [staffList, modalSearchQuery, modalRoleFilter]);
 
     const handleAddHoliday = () => {
         if (newHoliday && selectedStaff) {
@@ -117,11 +135,22 @@ export default function StaffManagement() {
         }
     };
 
+    const handleSaveProfile = () => {
+        if (selectedStaff) {
+            setStaffList(prev => prev.map(s => s.id === selectedStaff.id ? selectedStaff : s));
+            setSelectedStaff(null);
+        }
+    };
+
     // Filter logic
-    const filteredStaff = staffList.filter(s =>
-        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.role.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredStaff = useMemo(() => {
+        return staffList.filter(s => {
+            const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesRole = roleFilter === "All" || s.role === roleFilter;
+            const matchesStatus = statusFilter === "All" || (statusFilter === "Available" ? s.isActive : !s.isActive);
+            return matchesSearch && matchesRole && matchesStatus;
+        });
+    }, [staffList, searchQuery, roleFilter, statusFilter]);
 
     const getRoleIcon = (role: PermissionLevel) => {
         switch (role) {
@@ -167,7 +196,14 @@ export default function StaffManagement() {
                             <p className="mt-1 text-sm text-foreground/60">Manage internal accounts, permissions, and schedules.</p>
                         </div>
 
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-3">
+                            <Button
+                                variant="outline"
+                                icon={UserCog}
+                                onClick={() => setShowStatusModal(true)}
+                            >
+                                Update Status
+                            </Button>
                             <Button
                                 variant="filled"
                                 icon={Plus}
@@ -177,15 +213,38 @@ export default function StaffManagement() {
                         </div>
                     </div>
 
-                    <div className="mt-2 relative">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
-                        <input
-                            type="text"
-                            placeholder="Search by name or permission role..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="h-10 w-full max-w-md rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-4 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
-                        />
+                    <div className="mt-2 flex flex-col sm:flex-row gap-3 w-full items-start sm:items-center">
+                        <div className="relative flex-1 max-w-md w-full">
+                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
+                            <input
+                                type="text"
+                                placeholder="Search by name..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-9 pr-4 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
+                            />
+                        </div>
+                        <div className="flex gap-2 flex-wrap w-full sm:w-auto">
+                            <select
+                                value={roleFilter}
+                                onChange={(e) => setRoleFilter(e.target.value)}
+                                className="h-10 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm font-medium text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer flex-1 sm:flex-none"
+                            >
+                                <option value="All">All Roles</option>
+                                <option value="Administrator">Administrator</option>
+                                <option value="Clinician">Clinician</option>
+                                <option value="Receptionist">Receptionist</option>
+                            </select>
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                className="h-10 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm font-medium text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer flex-1 sm:flex-none"
+                            >
+                                <option value="All">All Statuses</option>
+                                <option value="Available">Available</option>
+                                <option value="Unavailable">Unavailable</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -201,23 +260,32 @@ export default function StaffManagement() {
                                     : "border-black/[.15] dark:border-white/[.22] hover:border-black/[.15] dark:hover:border-white/[.3]"
                                     }`}
                             >
-                                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-base">
+                                <div className="flex flex-col gap-4">
+                                    {/* Top Row: Avatar + Role Badge */}
+                                    <div className="flex items-center justify-between w-full">
+                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-base relative">
                                             {getInitials(staff.name)}
+                                            <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-zinc-900 ${staff.isActive ? "bg-emerald-500" : "bg-zinc-400"}`} />
                                         </div>
-                                        <div>
-                                            <h3 className="font-bold text-foreground break-words">{staff.name}</h3>
-                                            <p className="text-sm font-medium text-foreground/60 break-words">{staff.position}</p>
-                                        </div>
+                                        <span className={`flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${getRoleColors(staff.role)}`}>
+                                            {getRoleIcon(staff.role)}
+                                            {staff.role}
+                                        </span>
                                     </div>
-                                    <span className={`flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${getRoleColors(staff.role)}`}>
-                                        {getRoleIcon(staff.role)}
-                                        {staff.role}
-                                    </span>
+                                    
+                                    {/* Bottom Row: Name + Position */}
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h3 className="font-bold text-foreground break-words">{staff.name}</h3>
+                                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${staff.isActive ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}>
+                                                {staff.isActive ? "Available" : "Unavailable"}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm font-medium text-foreground/60 break-words mt-0.5">{staff.position}</p>
+                                    </div>
                                 </div>
 
-                                <div className="mt-6 flex flex-col gap-y-3 text-sm">
+                                <div className="mt-6 flex flex-row flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                                     <div className="flex items-center gap-2 text-foreground/70">
                                         <Mail className="h-4 w-4 shrink-0 opacity-50" />
                                         <span className="break-all">{staff.contact.email}</span>
@@ -226,8 +294,8 @@ export default function StaffManagement() {
                                         <Phone className="h-4 w-4 shrink-0 opacity-50" />
                                         <span>{staff.contact.phone}</span>
                                     </div>
-                                    <div className="flex items-start gap-2 text-foreground/70">
-                                        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 opacity-50" />
+                                    <div className="flex items-center gap-2 text-foreground/70">
+                                        <CalendarClock className="h-4 w-4 shrink-0 opacity-50" />
                                         <span className="break-words">{staff.schedule.days} • {staff.schedule.hours}</span>
                                     </div>
                                 </div>
@@ -252,7 +320,8 @@ export default function StaffManagement() {
                                 <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-foreground/50">Full Name</label>
                                 <input
                                     type="text"
-                                    defaultValue={selectedStaff.name}
+                                    value={selectedStaff.name}
+                                    onChange={(e) => setSelectedStaff({ ...selectedStaff, name: e.target.value })}
                                     className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
                                 />
                             </div>
@@ -260,9 +329,25 @@ export default function StaffManagement() {
                                 <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-foreground/50">Job Position</label>
                                 <input
                                     type="text"
-                                    defaultValue={selectedStaff.position}
+                                    value={selectedStaff.position}
+                                    onChange={(e) => setSelectedStaff({ ...selectedStaff, position: e.target.value })}
                                     className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-white/[.22]"
                                 />
+                            </div>
+                            <div className="pt-2">
+                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-foreground/50">Availability Status</label>
+                                <label className="relative inline-flex items-center cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedStaff.isActive}
+                                        onChange={(e) => setSelectedStaff({ ...selectedStaff, isActive: e.target.checked })}
+                                        className="sr-only peer"
+                                    />
+                                    <div className="w-11 h-6 bg-zinc-200 dark:bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                                    <span className="ml-3 text-sm font-semibold text-foreground">
+                                        {selectedStaff.isActive ? "Available" : "Unavailable"}
+                                    </span>
+                                </label>
                             </div>
                         </div>
 
@@ -432,7 +517,7 @@ export default function StaffManagement() {
                         </Button>
                         <Button
                             variant="filled"
-                            onClick={() => setSelectedStaff(null)}
+                            onClick={handleSaveProfile}
                             className="text-zinc- hover:text-zinc- hover:bg-zinc- dark:text-zinc- dark:hover:text-zinc- dark:hover:bg-zinc-/30"
                         >
                             Save Profile
@@ -440,6 +525,74 @@ export default function StaffManagement() {
                     </div>
                 </DetailDrawer>
             )}
+
+            {/* Bulk Availability / Status Modal */}
+            <Modal
+                isOpen={showStatusModal}
+                onClose={() => setShowStatusModal(false)}
+                title="Update Staff Status"
+                description="Quickly toggle active availability of team members."
+                maxWidth="md"
+            >
+                {/* Search and Filter Row */}
+                <div className="flex gap-2 mb-4">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" />
+                        <input
+                            type="text"
+                            placeholder="Search team..."
+                            value={modalSearchQuery}
+                            onChange={(e) => setModalSearchQuery(e.target.value)}
+                            className="h-8 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 pl-8 pr-2 text-xs text-foreground focus:border-brand focus:outline-none dark:border-white/[.22]"
+                        />
+                    </div>
+                    <select
+                        value={modalRoleFilter}
+                        onChange={(e) => setModalRoleFilter(e.target.value)}
+                        className="h-8 rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-2 text-xs font-medium text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer"
+                    >
+                        <option value="All">All Roles</option>
+                        <option value="Administrator">Administrator</option>
+                        <option value="Clinician">Clinician</option>
+                        <option value="Receptionist">Receptionist</option>
+                    </select>
+                </div>
+
+                <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1 thin-scrollbar">
+                    {modalFilteredStaff.length === 0 ? (
+                        <p className="text-center py-8 text-xs text-foreground/50 font-medium">No team members match filter.</p>
+                    ) : (
+                        modalFilteredStaff.map((staff) => (
+                            <div key={staff.id} className="flex items-center justify-between p-3 rounded-xl border border-black/[.08] dark:border-white/[.08] bg-black/[.01] dark:bg-white/[.01]">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-sm">
+                                        {getInitials(staff.name)}
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-foreground leading-tight">{staff.name}</p>
+                                        <p className="text-[10px] font-semibold text-foreground/50 mt-0.5">{staff.role}</p>
+                                    </div>
+                                </div>
+                                <label className="relative inline-flex items-center cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={staff.isActive}
+                                        onChange={() => toggleStaffActive(staff.id)}
+                                        className="sr-only peer"
+                                    />
+                                    <div className="w-9 h-5 bg-zinc-200 dark:bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                                </label>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                <div className="mt-6 flex justify-end">
+                    <Button variant="filled" onClick={() => setShowStatusModal(false)}>
+                        Done
+                    </Button>
+                </div>
+            </Modal>
         </div>
     );
 }

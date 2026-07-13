@@ -35,6 +35,21 @@ interface Transaction {
     refundHistory: number; // Amount refunded, if any
 }
 
+const servicesData = [
+    { id: "s1", category: "Pregnancy Scans", name: "Early Pregnancy Scan", price: 80, duration: "30 mins", description: "Confirm viability and date the pregnancy (6-14 weeks).", prep: "Full bladder required.", clinicians: ["Dr. Sarah Jenkins", "Dr. Marcus Thorne", "Dr. Emily Chen"] },
+    { id: "s2", category: "Pregnancy Scans", name: "Dating Scan", price: 90, duration: "30 mins", description: "Accurate dating of pregnancy.", prep: "Full bladder required.", clinicians: ["Dr. Sarah Jenkins", "Dr. Emily Chen"] },
+    { id: "s3", category: "Pregnancy Scans", name: "Reassurance Scan", price: 70, duration: "20 mins", description: "Check heartbeat and wellbeing.", prep: "None.", clinicians: ["Dr. Marcus Thorne", "Sonographer Anna"] },
+    { id: "s4", category: "Pregnancy Scans", name: "Gender Scan", price: 65, duration: "20 mins", description: "Determine gender from 16 weeks.", prep: "No special prep.", clinicians: ["Dr. Sarah Jenkins", "Sonographer Anna"] },
+    { id: "s5", category: "Pregnancy Scans", name: "Growth Scan", price: 100, duration: "30 mins", description: "Check fetal growth and fluid levels.", prep: "None.", clinicians: ["Dr. Marcus Thorne", "Dr. James Wilson"] },
+    { id: "s6", category: "Pregnancy Scans", name: "4D/5D Baby Scan", price: 130, duration: "45 mins", description: "Detailed 4D/5D imaging of your baby.", prep: "Drink cold sweet drink 30 mins before.", clinicians: ["Dr. Sarah Jenkins", "Dr. Marcus Thorne", "Sonographer Anna"] },
+    { id: "s7", category: "Pregnancy Scans", name: "Well Woman Scan", price: 120, duration: "30 mins", description: "Check uterus and ovaries.", prep: "Full bladder.", clinicians: ["Dr. Sarah Jenkins", "Dr. Emily Chen"] },
+    { id: "s8", category: "Pregnancy Scans", name: "Fertility Scan", price: 110, duration: "30 mins", description: "Follicle tracking and baseline check.", prep: "None.", clinicians: ["Dr. Marcus Thorne", "Dr. James Wilson"] },
+    { id: "s9", category: "Blood Tests", name: "NIPT Blood Test", price: 350, duration: "15 mins", description: "Non-invasive prenatal testing for chromosomal anomalies.", prep: "None.", clinicians: ["Nurse Sarah", "Phlebotomist John"] },
+    { id: "s10", category: "Blood Tests", name: "General Blood Tests", price: 80, duration: "15 mins", description: "Full blood count, biochemistry.", prep: "Fasting may be required.", clinicians: ["Nurse Sarah", "Phlebotomist John", "Phlebotomist Lisa"] },
+    { id: "s11", category: "Blood Tests", name: "Genotype Blood Test", price: 120, duration: "15 mins", description: "Determine blood genotype.", prep: "None.", clinicians: ["Nurse Sarah", "Phlebotomist John"] },
+    { id: "s12", category: "Blood Tests", name: "Thalassaemia Screening", price: 150, duration: "15 mins", description: "Screening for Thalassaemia trait.", prep: "None.", clinicians: ["Nurse Sarah", "Phlebotomist Lisa"] },
+];
+
 export default function FinancialLedger() {
     const router = useRouter();
     // DEMONSTRATION ONLY: Mock role
@@ -60,6 +75,91 @@ export default function FinancialLedger() {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTxn, setSelectedTxn] = useState<Transaction | null>(null);
+
+    const [showNewTxnForm, setShowNewTxnForm] = useState(false);
+    const [newTxnPatient, setNewTxnPatient] = useState("");
+    const [newTxnApptRef, setNewTxnApptRef] = useState("");
+    const [newTxnCategory, setNewTxnCategory] = useState("Pregnancy Scans");
+    const [newTxnService, setNewTxnService] = useState("Early Pregnancy Scan");
+    const [newTxnAmountDue, setNewTxnAmountDue] = useState("80");
+    const [newTxnAmountPaid, setNewTxnAmountPaid] = useState("0");
+    const [newTxnStatus, setNewTxnStatus] = useState<PaymentStatus>("Paid");
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const search = params.get("search");
+        if (search) {
+            setSearchQuery(search);
+        }
+
+        const openNewForm = params.get("new");
+        if (openNewForm === "true") {
+            setShowNewTxnForm(true);
+            const patientName = params.get("patientName");
+            const appointmentRef = params.get("appointmentRef");
+            const service = params.get("service");
+            
+            if (patientName) setNewTxnPatient(patientName);
+            if (appointmentRef) setNewTxnApptRef(appointmentRef);
+            if (service) {
+                setNewTxnService(service);
+                const matchedService = servicesData.find(s => s.name === service);
+                if (matchedService) {
+                    setNewTxnCategory(matchedService.category);
+                    setNewTxnAmountDue(matchedService.price.toString());
+                }
+            }
+        }
+    }, []);
+
+    const handleCategoryChange = (cat: string) => {
+        setNewTxnCategory(cat);
+        const filtered = servicesData.filter(s => s.category === cat);
+        if (filtered.length > 0) {
+            setNewTxnService(filtered[0].name);
+            setNewTxnAmountDue(filtered[0].price.toString());
+        }
+    };
+
+    const handleServiceChange = (serviceName: string) => {
+        setNewTxnService(serviceName);
+        const service = servicesData.find(s => s.name === serviceName);
+        if (service) {
+            setNewTxnAmountDue(service.price.toString());
+        }
+    };
+
+    const handleCreateTransaction = (e: React.FormEvent) => {
+        e.preventDefault();
+        const due = parseFloat(newTxnAmountDue) || 0;
+        const paid = parseFloat(newTxnAmountPaid) || 0;
+        const outstanding = Math.max(0, due - paid);
+        
+        const newTxn: Transaction = {
+            id: "TXN-" + Math.floor(1000 + Math.random() * 9000),
+            patientName: newTxnPatient,
+            appointmentRef: newTxnApptRef || "N/A",
+            service: newTxnService || "General Service",
+            date: new Date().toISOString().split('T')[0],
+            amountDue: due,
+            amountPaid: paid,
+            outstandingBalance: outstanding,
+            status: newTxnStatus,
+            refundHistory: 0
+        };
+
+        setTransactions([newTxn, ...transactions]);
+        setShowNewTxnForm(false);
+
+        // Reset fields
+        setNewTxnPatient("");
+        setNewTxnApptRef("");
+        setNewTxnCategory("Pregnancy Scans");
+        setNewTxnService("Early Pregnancy Scan");
+        setNewTxnAmountDue("80");
+        setNewTxnAmountPaid("0");
+        setNewTxnStatus("Paid");
+    };
 
     const filteredTransactions = useMemo(() => {
         const q = searchQuery.toLowerCase();
@@ -108,7 +208,7 @@ export default function FinancialLedger() {
         <div className="flex h-full w-full overflow-hidden">
 
             {/* Left Pane: Ledger Grid */}
-            <div className={`flex flex-col transition-all duration-300 ease-in-out ${selectedTxn ? "w-2/3 border-r border-black/[.15] dark:border-white/[.22]" : "w-full"}`}>
+            <div className={`flex flex-col transition-all duration-300 ease-in-out ${(selectedTxn || showNewTxnForm) ? "w-2/3 border-r border-black/[.15] dark:border-white/[.22]" : "w-full"}`}>
 
                 {/* Header & Metrics */}
                 <div className="flex flex-col gap-6 border-b border-black/[.15] p-8 dark:border-white/[.22]">
@@ -118,11 +218,14 @@ export default function FinancialLedger() {
                             <p className="mt-1 text-sm text-foreground/60">Process transactions, track balances, and manage refunds.</p>
                         </div>
                         <div className="flex items-center gap-4">
-                            {selectedTxn ? (
+                            {(selectedTxn || showNewTxnForm) ? (
                                 <Button
                                     variant="outline"
                                     icon={Search}
-                                    onClick={() => setSelectedTxn(null)}
+                                    onClick={() => {
+                                        setSelectedTxn(null);
+                                        setShowNewTxnForm(false);
+                                    }}
                                     title="Open Search"
                                 />
                             ) : (
@@ -137,7 +240,15 @@ export default function FinancialLedger() {
                                     />
                                 </div>
                             )}
-                            <Button variant="filled" icon={CreditCard}>
+                             <Button variant="filled" icon={CreditCard} onClick={() => {
+                                setSelectedTxn(null);
+                                setNewTxnCategory("Pregnancy Scans");
+                                setNewTxnService("Early Pregnancy Scan");
+                                setNewTxnAmountDue("80");
+                                setNewTxnAmountPaid("0");
+                                setNewTxnStatus("Paid");
+                                setShowNewTxnForm(true);
+                            }}>
                                 New Transaction
                             </Button>
                         </div>
@@ -172,7 +283,10 @@ export default function FinancialLedger() {
                                 {filteredTransactions.map((txn) => (
                                     <tr
                                         key={txn.id}
-                                        onClick={() => setSelectedTxn(txn)}
+                                        onClick={() => {
+                                            setShowNewTxnForm(false);
+                                            setSelectedTxn(txn);
+                                        }}
                                         className={`cursor-pointer transition-colors hover:bg-black/[.04] dark:hover:bg-white/[.04] ${selectedTxn?.id === txn.id ? "bg-brand/5 dark:bg-brand/10" : ""}`}
                                     >
                                         <td className="whitespace-nowrap px-6 py-4">
@@ -314,6 +428,117 @@ export default function FinancialLedger() {
                         )}
 
                     </div>
+                </DetailDrawer>
+            )}
+
+            {/* New Transaction Form Drawer */}
+            {showNewTxnForm && (
+                <DetailDrawer
+                    onClose={() => setShowNewTxnForm(false)}
+                    title="Create Transaction"
+                    subtitle="Record new payment / ledger entry"
+                    className="md:!w-1/2 lg:!w-5/12"
+                >
+                    <form onSubmit={handleCreateTransaction} className="flex flex-col gap-5">
+                        <div>
+                            <label className="mb-1.5 block text-sm font-semibold text-foreground">Patient Name</label>
+                            <input
+                                type="text"
+                                required
+                                value={newTxnPatient}
+                                onChange={(e) => setNewTxnPatient(e.target.value)}
+                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22]"
+                                placeholder="e.g. John Doe"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="mb-1.5 block text-sm font-semibold text-foreground">Appointment Reference</label>
+                            <input
+                                type="text"
+                                value={newTxnApptRef}
+                                onChange={(e) => setNewTxnApptRef(e.target.value)}
+                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22]"
+                                placeholder="e.g. APT-201"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="mb-1.5 block text-sm font-semibold text-foreground">Service Category</label>
+                            <select
+                                value={newTxnCategory}
+                                onChange={(e) => handleCategoryChange(e.target.value)}
+                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer"
+                            >
+                                <option value="Pregnancy Scans">Pregnancy Scans</option>
+                                <option value="Blood Tests">Blood Tests</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="mb-1.5 block text-sm font-semibold text-foreground">Service</label>
+                            <select
+                                value={newTxnService}
+                                onChange={(e) => handleServiceChange(e.target.value)}
+                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer"
+                            >
+                                {servicesData.filter(s => s.category === newTxnCategory).map(s => (
+                                    <option key={s.id} value={s.name}>{s.name} (£{s.price})</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="mb-1.5 block text-sm font-semibold text-foreground">Amount Due (£)</label>
+                                <input
+                                    type="number"
+                                    required
+                                    min="0"
+                                    step="0.01"
+                                    value={newTxnAmountDue}
+                                    onChange={(e) => setNewTxnAmountDue(e.target.value)}
+                                    className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22]"
+                                    placeholder="0.00"
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-1.5 block text-sm font-semibold text-foreground">Amount Paid (£)</label>
+                                <input
+                                    type="number"
+                                    required
+                                    min="0"
+                                    step="0.01"
+                                    value={newTxnAmountPaid}
+                                    onChange={(e) => setNewTxnAmountPaid(e.target.value)}
+                                    className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22]"
+                                    placeholder="0.00"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="mb-1.5 block text-sm font-semibold text-foreground">Status</label>
+                            <select
+                                value={newTxnStatus}
+                                onChange={(e) => setNewTxnStatus(e.target.value as PaymentStatus)}
+                                className="h-10 w-full rounded-md border border-black/[.15] bg-white dark:bg-zinc-900 px-3 text-sm text-foreground focus:border-brand focus:outline-none dark:border-white/[.22] cursor-pointer"
+                            >
+                                <option value="Paid">Paid</option>
+                                <option value="Partial">Partial</option>
+                                <option value="Unpaid">Unpaid</option>
+                            </select>
+                        </div>
+
+                        <div className="mt-4 flex gap-3">
+                            <Button type="submit" variant="filled" className="flex-1">
+                                Save Transaction
+                            </Button>
+                            <Button type="button" variant="outline" className="flex-1" onClick={() => setShowNewTxnForm(false)}>
+                                Cancel
+                            </Button>
+                        </div>
+                    </form>
                 </DetailDrawer>
             )}
         </div>
