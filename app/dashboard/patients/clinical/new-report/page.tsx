@@ -92,6 +92,7 @@ function NewReportPageContent() {
 
   const [reportType, setReportType] = useState<ReportType>("3D 4D SCAN");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showModalContent, setShowModalContent] = useState(false);
   const [savedReportTitle, setSavedReportTitle] = useState("");
 
   // Dynamic form state
@@ -151,11 +152,18 @@ function NewReportPageContent() {
     }
 
     setSavedReportTitle(docTitle);
+    setShowModalContent(false);
     setShowSuccessModal(true);
+    
+    // Reveal text and buttons after animation completes
+    setTimeout(() => {
+      setShowModalContent(true);
+    }, 1200);
   };
 
   const handleAddMoreReports = () => {
     setShowSuccessModal(false);
+    setShowModalContent(false);
     setReportType("3D 4D SCAN");
   };
 
@@ -293,34 +301,40 @@ function NewReportPageContent() {
             </svg>
           </div>
 
-          <h2 className="text-xl font-bold text-foreground">Report Saved</h2>
-          <p className="mt-1.5 text-sm text-foreground/60 leading-relaxed">
-            <span className="font-medium text-foreground/80">{savedReportTitle.replace(" (PDF)", "")}</span>
-            <br />has been added to the Medical Vault.
-          </p>
+          <div className={`flex w-full flex-col items-center transition-opacity transition-transform duration-500 ease-out ${showModalContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            {showModalContent && (
+              <>
+                <h2 className="text-xl font-bold text-foreground">Report Saved</h2>
+                <p className="mt-1.5 text-sm text-foreground/60 leading-relaxed">
+                  <span className="font-medium text-foreground/80">{savedReportTitle.replace(" (PDF)", "")}</span>
+                  <br />has been added to the Medical Vault.
+                </p>
 
-          <div className="mt-8 flex w-full flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3C43EC] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#3C43EC]/90 active:scale-[.98]"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2L19 8" />
-              </svg>
-              View Medical Vault &amp; Documents
-            </button>
+                <div className="mt-8 flex w-full flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3C43EC] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#3C43EC]/90 active:scale-[.98]"
+                  >
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2L19 8" />
+                    </svg>
+                    View Medical Vault &amp; Documents
+                  </button>
 
-            <button
-              type="button"
-              onClick={handleAddMoreReports}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[.12] dark:border-white/[.15] bg-transparent px-5 py-3 text-sm font-semibold text-foreground/80 transition-all hover:bg-black/[.04] dark:hover:bg-white/[.06] active:scale-[.98]"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              Add Another Report
-            </button>
+                  <button
+                    type="button"
+                    onClick={handleAddMoreReports}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[.12] dark:border-white/[.15] bg-transparent px-5 py-3 text-sm font-semibold text-foreground/80 transition-all hover:bg-black/[.04] dark:hover:bg-white/[.06] active:scale-[.98]"
+                  >
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Another Report
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </Modal>
