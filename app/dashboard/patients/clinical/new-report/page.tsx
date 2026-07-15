@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft,
@@ -82,7 +82,7 @@ const REPORT_DISPLAY_TITLES: Record<ReportType, string> = {
   "US TESTICULAR": "TESTICULAR ULTRASOUND SCAN REPORT",
 };
 
-export default function NewReportPage() {
+function NewReportPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const patientId = searchParams.get("id") || "";
@@ -243,6 +243,18 @@ export default function NewReportPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NewReportPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#3C43EC] border-t-transparent" />
+      </div>
+    }>
+      <NewReportPageContent />
+    </Suspense>
   );
 }
 
