@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 import { mockPatientsData } from "../../data";
 import {
   ThreeDFourDScanForm,
@@ -90,6 +91,8 @@ function NewReportPageContent() {
   const patient = mockPatientsData.find((p) => p.id === patientId);
 
   const [reportType, setReportType] = useState<ReportType>("3D 4D SCAN");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [savedReportTitle, setSavedReportTitle] = useState("");
 
   // Dynamic form state
   const [formData, setFormData] = useState<Record<string, any>>({});
@@ -147,102 +150,181 @@ function NewReportPageContent() {
       console.error("Failed to save document to medical vault", err);
     }
 
-    router.push(`/dashboard/patients/clinical?id=${patientId}`);
+    setSavedReportTitle(docTitle);
+    setShowSuccessModal(true);
+  };
+
+  const handleAddMoreReports = () => {
+    setShowSuccessModal(false);
+    setReportType("3D 4D SCAN");
   };
 
   return (
-    <div className="mx-auto max-w-5xl py-6 px-4 lg:px-0 text-foreground min-h-screen">
-      {/* Header */}
-      <div className="mb-6 overflow-hidden flex items-center justify-between border-b border-black/[.1] pb-4 dark:border-white/[.1]">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-black/15 hover:bg-black/[.05] dark:border-white/[.15] dark:hover:bg-white/[.05] transition-all"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Create Clinical Report</h1>
-            <p className="text-sm text-foreground/60">
-              Patient: <span className="font-semibold text-foreground">{patient ? patient.name : "Unknown Patient"}</span> ({patientId})
-            </p>
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}>
-            Cancel
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-y-6 lg:gap-x-0">
-        {/* Left sidebar: Select Report Type */}
-        <div className="lg:col-span-1 flex flex-col lg:sticky lg:top-6 self-start border border-black/[.12] dark:border-white/[.12] lg:rounded-r-none rounded-t-lg lg:rounded-l-lg py-4 pl-4 pr-0 bg-white dark:bg-zinc-900">
-          <label className="text-xs font-bold uppercase tracking-wider text-foreground/60 mb-2 pl-1">Report Type</label>
-          <div className="flex flex-col max-h-[80vh] overflow-y-auto pr-0 thin-scrollbar">
-            {(
-              [
-                "3D 4D SCAN",
-                "ANOMALY SCAN",
-                "Booking System Fields",
-                "EARLY PREGNANCY- NORMAL template",
-                "EARLY PRENANCY - ABNORMAL Template",
-                "GENDER WELL BEING REPORT",
-                "GROWTH & PRESENTATION REPORT",
-                "REASSURANCE SCAN",
-                "US ABDOMINAL",
-                "US DEEP VEIN THROMBOSIS",
-                "US PELVIC WELLBEING",
-                "US TESTICULAR",
-              ] as ReportType[]
-            ).map((type) => {
-              const IconComponent = REPORT_ICONS[type] || FileText;
-              return (
-                <button
-                  type="button"
-                  key={type}
-                  onClick={() => setReportType(type)}
-                  className={`w-full text-left px-3 py-3 text-sm font-medium transition-all flex items-center gap-2.5 border-b border-black/[.08] dark:border-white/[.08] last:border-b-0 ${reportType === type
-                    ? "bg-[#3C43EC]/10 text-[#3C43EC] dark:bg-[#3C43EC]/20 dark:text-blue-400 font-semibold"
-                    : "hover:bg-black/[.03] dark:hover:bg-white/[.03] text-foreground/80"
-                    }`}
-                >
-                  <IconComponent className={`h-4 w-4 shrink-0 ${reportType === type ? 'text-[#3C43EC] dark:text-blue-400' : 'text-foreground/45'}`} />
-                  <span className="truncate">{type}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right side: Dynamic Form */}
-        <div className="lg:col-span-3 border border-black/[.12] dark:border-white/[.12] lg:border-l-0 lg:rounded-l-none rounded-b-lg lg:rounded-r-lg p-6 bg-white dark:bg-zinc-900">
-          <div className="mb-6 border-b border-black/[.1] dark:border-white/[.1] pb-4 flex items-center justify-between">
+    <>
+      <div className="mx-auto max-w-5xl py-6 px-4 lg:px-0 text-foreground min-h-screen">
+        {/* Header */}
+        <div className="mb-6 overflow-hidden flex items-center justify-between border-b border-black/[.1] pb-4 dark:border-white/[.1]">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-black/15 hover:bg-black/[.05] dark:border-white/[.15] dark:hover:bg-white/[.05] transition-all"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
             <div>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-foreground/70 uppercase">Report Type</span>
-              <h2 className="text-lg font-bold text-foreground mt-1">{REPORT_DISPLAY_TITLES[reportType] || reportType}</h2>
+              <h1 className="text-xl font-bold tracking-tight">Create Clinical Report</h1>
+              <p className="text-sm text-foreground/60">
+                Patient: <span className="font-semibold text-foreground">{patient ? patient.name : "Unknown Patient"}</span> ({patientId})
+              </p>
             </div>
-            <FileText className="h-5 w-5 text-foreground/45" />
           </div>
 
-          <form onSubmit={handleSaveReport} className="space-y-6">
-            {renderActiveForm(reportType, formData, handleInputChange)}
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
 
-            <div className="border-t border-black/[.1] dark:border-white/[.1] pt-6 flex items-center justify-end gap-3">
-              <Button
-                type="submit"
-                variant="filled"
-                icon={Save}
-                className="w-full sm:w-auto"
-              >
-                Save Report
-              </Button>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-y-6 lg:gap-x-0">
+          {/* Left sidebar: Select Report Type */}
+          <div className="lg:col-span-1 flex flex-col lg:sticky lg:top-6 self-start border border-black/[.12] dark:border-white/[.12] lg:rounded-r-none rounded-t-lg lg:rounded-l-lg py-4 pl-4 pr-0 bg-white dark:bg-zinc-900">
+            <label className="text-xs font-bold uppercase tracking-wider text-foreground/60 mb-2 pl-1">Report Type</label>
+            <div className="flex flex-col max-h-[80vh] overflow-y-auto pr-0 thin-scrollbar">
+              {(
+                [
+                  "3D 4D SCAN",
+                  "ANOMALY SCAN",
+                  "Booking System Fields",
+                  "EARLY PREGNANCY- NORMAL template",
+                  "EARLY PRENANCY - ABNORMAL Template",
+                  "GENDER WELL BEING REPORT",
+                  "GROWTH & PRESENTATION REPORT",
+                  "REASSURANCE SCAN",
+                  "US ABDOMINAL",
+                  "US DEEP VEIN THROMBOSIS",
+                  "US PELVIC WELLBEING",
+                  "US TESTICULAR",
+                ] as ReportType[]
+              ).map((type) => {
+                const IconComponent = REPORT_ICONS[type] || FileText;
+                return (
+                  <button
+                    type="button"
+                    key={type}
+                    onClick={() => setReportType(type)}
+                    className={`w-full text-left px-3 py-3 text-sm font-medium transition-all flex items-center gap-2.5 border-b border-black/[.08] dark:border-white/[.08] last:border-b-0 ${reportType === type
+                      ? "bg-[#3C43EC]/10 text-[#3C43EC] dark:bg-[#3C43EC]/20 dark:text-blue-400 font-semibold"
+                      : "hover:bg-black/[.03] dark:hover:bg-white/[.03] text-foreground/80"
+                      }`}
+                  >
+                    <IconComponent className={`h-4 w-4 shrink-0 ${reportType === type ? 'text-[#3C43EC] dark:text-blue-400' : 'text-foreground/45'}`} />
+                    <span className="truncate">{type}</span>
+                  </button>
+                );
+              })}
             </div>
-          </form>
+          </div>
+
+          {/* Right side: Dynamic Form */}
+          <div className="lg:col-span-3 border border-black/[.12] dark:border-white/[.12] lg:border-l-0 lg:rounded-l-none rounded-b-lg lg:rounded-r-lg p-6 bg-white dark:bg-zinc-900">
+            <div className="mb-6 border-b border-black/[.1] dark:border-white/[.1] pb-4 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-foreground/70 uppercase">Report Type</span>
+                <h2 className="text-lg font-bold text-foreground mt-1">{REPORT_DISPLAY_TITLES[reportType] || reportType}</h2>
+              </div>
+              <FileText className="h-5 w-5 text-foreground/45" />
+            </div>
+
+            <form onSubmit={handleSaveReport} className="space-y-6">
+              {renderActiveForm(reportType, formData, handleInputChange)}
+
+              <div className="border-t border-black/[.1] dark:border-white/[.1] pt-6 flex items-center justify-end gap-3">
+                <Button
+                  type="submit"
+                  variant="filled"
+                  icon={Save}
+                  className="w-full sm:w-auto"
+                >
+                  Save Report
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* ── Success Modal ── */}
+      <Modal isOpen={showSuccessModal} maxWidth="md">
+        <div className="flex flex-col items-center text-center py-4">
+          {/* Animated success checkmark SVG */}
+          <div className="mb-6">
+            <svg
+              viewBox="0 0 80 80"
+              className="h-20 w-20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              {/* Outer pulse ring */}
+              <circle cx="40" cy="40" r="38" stroke="#22c55e" strokeWidth="1.5" strokeDasharray="239" strokeDashoffset="239" opacity="0.3">
+                <animate attributeName="stroke-dashoffset" from="239" to="0" dur="0.6s" begin="0.1s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" />
+                <animate attributeName="opacity" from="0.3" to="0" dur="1.2s" begin="0.7s" fill="freeze" />
+              </circle>
+              {/* Solid background circle */}
+              <circle cx="40" cy="40" r="34" fill="#f0fdf4" className="dark:fill-green-950/40">
+                <animate attributeName="r" from="0" to="34" dur="0.45s" begin="0s" fill="freeze" calcMode="spline" keySplines="0.34 1.56 0.64 1" />
+              </circle>
+              {/* Green border circle */}
+              <circle cx="40" cy="40" r="34" stroke="#22c55e" strokeWidth="2" fill="none">
+                <animate attributeName="r" from="0" to="34" dur="0.45s" begin="0s" fill="freeze" calcMode="spline" keySplines="0.34 1.56 0.64 1" />
+              </circle>
+              {/* Check path */}
+              <path
+                d="M25 41 L35 51 L55 31"
+                stroke="#16a34a"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="40"
+                strokeDashoffset="40"
+              >
+                <animate attributeName="stroke-dashoffset" from="40" to="0" dur="0.4s" begin="0.45s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" />
+              </path>
+            </svg>
+          </div>
+
+          <h2 className="text-xl font-bold text-foreground">Report Saved</h2>
+          <p className="mt-1.5 text-sm text-foreground/60 leading-relaxed">
+            <span className="font-medium text-foreground/80">{savedReportTitle.replace(" (PDF)", "")}</span>
+            <br />has been added to the Medical Vault.
+          </p>
+
+          <div className="mt-8 flex w-full flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3C43EC] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#3C43EC]/90 active:scale-[.98]"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2L19 8" />
+              </svg>
+              View Medical Vault &amp; Documents
+            </button>
+
+            <button
+              type="button"
+              onClick={handleAddMoreReports}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[.12] dark:border-white/[.15] bg-transparent px-5 py-3 text-sm font-semibold text-foreground/80 transition-all hover:bg-black/[.04] dark:hover:bg-white/[.06] active:scale-[.98]"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Add Another Report
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </>
   );
 }
 
