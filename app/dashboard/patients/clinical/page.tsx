@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+
 import {
     ChevronLeft,
     Activity,
@@ -47,8 +49,10 @@ interface MedicalDocument {
 }
 
 export default function ClinicalChart() {
+    const router = useRouter();
     const [userRole, setUserRole] = useState<RoleType>("clinician");
     const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
+
     const [searchQuery, setSearchQuery] = useState("");
     const [activeTab, setActiveTab] = useState<"notes" | "vault">("notes");
     const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
@@ -118,20 +122,33 @@ export default function ClinicalChart() {
             const stored = JSON.parse(localStorage.getItem('insight_clinical_notes') || '[]') as Array<{
                 id: string; date: string; author: string; service: string; content: string; patientId: string;
             }>;
-            if (stored.length > 0) {
-                const hardcoded: ClinicalNote[] = [
-                    { id: "NOTE-1", date: "2026-06-12", author: "Dr. Sarah Jenkins", service: "Early Pregnancy Scan", content: "Subjective: Patient at 8 weeks gestation, reports mild nausea in the mornings. No bleeding or cramping.\n\nObjective: Gestational sac and yolk sac visible. CRL measures 16mm (within normal limits). FHR detected at 145 BPM. No subchorionic bleeding observed.\n\nAssessment: Normal viable intrauterine pregnancy at 8 weeks.\n\nPlan: Advised standard prenatal vitamins. Follow-up scan at 12 weeks for NT screening." },
-                    { id: "NOTE-2", date: "2026-05-01", author: "Dr. Marcus Thorne", service: "General Blood Tests", content: "Subjective: Patient reports occasional fatigue and mild dizziness. Dietary intake of iron-rich foods appears low.\n\nObjective: Ferritin 22 ng/mL (low). Haemoglobin 11.2 g/dL. All other metabolic markers within normal range.\n\nAssessment: Mild iron-deficiency anaemia.\n\nPlan: Prescribed oral iron supplementation (Ferrous Sulfate 325mg daily). Recheck FBC in 6 weeks." }
-                ];
-                // Filter by current patient and merge, then sort newest-first
-                const patientId = id || params.get("id") || "";
-                const filtered = stored.filter(n => !patientId || n.patientId === patientId);
-                const merged = [...filtered, ...hardcoded].sort(
-                    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-                );
-                setClinicalNotes(merged);
-            }
-        } catch (_) {}
+            const patientId = id || params.get("id") || "";
+            const hardcoded: ClinicalNote[] = [
+                { id: "NOTE-1", date: "2026-06-12", author: "Dr. Sarah Jenkins", service: "Early Pregnancy Scan", content: "Subjective: Patient at 8 weeks gestation, reports mild nausea in the mornings. No bleeding or cramping.\n\nObjective: Gestational sac and yolk sac visible. CRL measures 16mm (within normal limits). FHR detected at 145 BPM. No subchorionic bleeding observed.\n\nAssessment: Normal viable intrauterine pregnancy at 8 weeks.\n\nPlan: Advised standard prenatal vitamins. Follow-up scan at 12 weeks for NT screening." },
+                { id: "NOTE-2", date: "2026-05-01", author: "Dr. Marcus Thorne", service: "General Blood Tests", content: "Subjective: Patient reports occasional fatigue and mild dizziness. Dietary intake of iron-rich foods appears low.\n\nObjective: Ferritin 22 ng/mL (low). Haemoglobin 11.2 g/dL. All other metabolic markers within normal range.\n\nAssessment: Mild iron-deficiency anaemia.\n\nPlan: Prescribed oral iron supplementation (Ferrous Sulfate 325mg daily). Recheck FBC in 6 weeks." }
+            ];
+            const filtered = stored.filter(n => !patientId || n.patientId === patientId);
+            const merged = [...filtered, ...hardcoded].sort(
+                (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+            );
+            setClinicalNotes(merged);
+        } catch (_) { }
+
+        // Load persisted vault documents from localStorage
+        try {
+            const storedDocs = JSON.parse(localStorage.getItem('insight_vault_documents') || '[]') as Array<{
+                id: string; title: string; type: "Scan" | "Lab Result" | "Consent" | "Questionnaire"; date: string; status: "Completed" | "Signed" | "Pending Review"; patientId?: string;
+            }>;
+            const patientId = id || params.get("id") || "";
+            const filteredDocs = storedDocs.filter(d => !patientId || d.patientId === patientId);
+            const hardcodedDocs: MedicalDocument[] = [
+                { id: "DOC-881", title: "First Trimester Screening", type: "Scan", date: "2026-06-12", status: "Completed" },
+                { id: "DOC-882", title: "Complete Blood Count (CBC)", type: "Lab Result", date: "2026-05-01", status: "Completed" },
+                { id: "DOC-883", title: "Standard Ultrasound Consent", type: "Consent", date: "2026-06-12", status: "Signed" },
+                { id: "DOC-884", title: "Maternal Health Intake", type: "Questionnaire", date: "2026-04-20", status: "Completed" }
+            ];
+            setVaultDocuments([...filteredDocs, ...hardcodedDocs]);
+        } catch (_) { }
     }, []);
 
     const handleSelectPatient = (id: string | null) => {
@@ -457,23 +474,27 @@ export default function ClinicalChart() {
                         <div className="flex items-center justify-between">
                             <h2 className="text-lg font-bold text-foreground">Scans, Labs & Consents</h2>
                             <div className="flex gap-2">
-                                <Button variant="outline" icon={Upload} onClick={() => setIsUploadModalOpen(true)}>
-                                    Upload Scan
+                                <Button variant="filled" icon={Plus} onClick={() => router.push(`/dashboard/patients/clinical/new-report?id=${selectedPatientId || ''}`)}>
+                                    Add Report
                                 </Button>
+                                {/* <Button variant="outline" icon={Upload} onClick={() => setIsUploadModalOpen(true)}>
+                                    Upload Scan
+                                </Button> */}
+
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {vaultDocuments.map((doc) => (
-                                <div key={doc.id} className="flex items-center justify-between rounded-lg border border-black/[.15] p-4 transition-colors hover:bg-black/[.02] dark:border-white/[.22] dark:hover:bg-white/[.02]">
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-black/[.15] bg-white dark:border-white/[.22] dark:bg-zinc-900">
-                                            {doc.type === "Scan" ? <Activity className="h-5 w-5 text-foreground/75" /> :
-                                                doc.type === "Lab Result" ? <FileText className="h-5 w-5 text-foreground/75" /> :
-                                                    <FileCheck2 className="h-5 w-5 text-foreground/75" />}
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <span className="font-semibold text-foreground">{doc.title}</span>
+                                <div key={doc.id} className="flex items-center justify-between rounded-lg border border-black/[.15] dark:border-white/[.22] px-4 py-0 hover:bg-black/[.02] dark:hover:bg-white/[.02] shadow-none">
+                                    <div className="flex items-center gap-4 py-2 min-w-0">
+                                         {/* PDF Page Preview Indicator */}
+                                         <div className="relative flex h-12 w-9 shrink-0 flex-col items-center justify-center rounded border border-red-700 dark:border-red-800 bg-red-600 dark:bg-red-700 text-white select-none shadow-none overflow-hidden">
+                                             <FileText className="h-5 w-5 text-white" />
+                                             <span className="text-[7px] font-extrabold tracking-wider mt-0.5 uppercase">PDF</span>
+                                         </div>
+                                        <div className="flex flex-col min-w-0">
+                                            <span className="font-semibold text-foreground truncate block">{doc.title}</span>
                                             <div className="flex items-center gap-2 text-xs text-foreground/60">
                                                 <span>{doc.date}</span>
                                                 <span>•</span>
@@ -483,13 +504,13 @@ export default function ClinicalChart() {
                                     </div>
 
                                     {downloadingDocId === doc.id ? (
-                                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#3C43EC]/10 text-[#3C43EC] dark:bg-white/10 dark:text-white">
+                                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3C43EC]/10 text-[#3C43EC] dark:bg-white/10 dark:text-white">
                                             <Loader2 className="h-5 w-5 animate-spin" />
                                         </div>
                                     ) : (
                                         <button
                                             onClick={() => handleDownload(doc.id)}
-                                            className="flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-foreground/70 hover:text-foreground hover:bg-black/[.03] dark:border-white/[.22] dark:bg-zinc-900 dark:hover:bg-white/[.04] transition-all"
+                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-foreground/70 hover:text-foreground hover:bg-black/[.03] dark:border-white/[.22] dark:bg-zinc-900 dark:hover:bg-white/[.04] transition-all shadow-none"
                                             title="Download Document"
                                         >
                                             <Download className="h-4 w-4" />

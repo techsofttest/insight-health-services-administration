@@ -1,0 +1,434 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ChevronLeft,
+  Save,
+  FileText,
+  Baby,
+  Stethoscope,
+  ClipboardCheck,
+  HeartPulse,
+  ShieldAlert,
+  Footprints,
+  TrendingUp,
+  Heart,
+  Activity,
+  Droplet,
+  Layers,
+  BriefcaseMedical
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { mockPatientsData } from "../../data";
+import {
+  ThreeDFourDScanForm,
+  AnomalyScanForm,
+  BookingSystemFieldsForm,
+  EarlyPregnancyNormalForm,
+  EarlyPregnancyAbnormalForm,
+  GenderWellBeingForm,
+  GrowthPresentationForm,
+  ReassuranceScanForm,
+  AbdominalUltrasoundForm,
+  DVTUltrasoundForm,
+  PelvicWellbeingForm,
+  TesticularUltrasoundForm
+} from "@/components/reports/report-forms";
+
+
+type ReportType =
+  | "3D 4D SCAN"
+  | "ANOMALY SCAN"
+  | "Booking System Fields"
+  | "EARLY PREGNANCY- NORMAL template"
+  | "EARLY PRENANCY - ABNORMAL Template"
+  | "GENDER WELL BEING REPORT"
+  | "GROWTH & PRESENTATION REPORT"
+  | "REASSURANCE SCAN"
+  | "US ABDOMINAL"
+  | "US DEEP VEIN THROMBOSIS"
+  | "US PELVIC WELLBEING"
+  | "US TESTICULAR";
+
+const REPORT_ICONS: Record<ReportType, any> = {
+  "3D 4D SCAN": Baby,
+  "ANOMALY SCAN": Stethoscope,
+  "Booking System Fields": ClipboardCheck,
+  "EARLY PREGNANCY- NORMAL template": HeartPulse,
+  "EARLY PRENANCY - ABNORMAL Template": ShieldAlert,
+  "GENDER WELL BEING REPORT": Footprints,
+  "GROWTH & PRESENTATION REPORT": TrendingUp,
+  "REASSURANCE SCAN": Heart,
+  "US ABDOMINAL": Activity,
+  "US DEEP VEIN THROMBOSIS": Droplet,
+  "US PELVIC WELLBEING": Layers,
+  "US TESTICULAR": BriefcaseMedical,
+};
+
+const REPORT_DISPLAY_TITLES: Record<ReportType, string> = {
+  "3D 4D SCAN": "3D / 4D ULTRASOUND SCAN",
+  "ANOMALY SCAN": "ANOMALY ULTRASOUND SCAN",
+  "Booking System Fields": "Insight Health Services - Patient Registration & Booking System Requirements",
+  "EARLY PREGNANCY- NORMAL template": "EARLY PREGNANCY REASSURANCE SCAN REPORT",
+  "EARLY PRENANCY - ABNORMAL Template": "EARLY PREGNANCY REASSURANCE ULTRASOUND SCAN REPORT",
+  "GENDER WELL BEING REPORT": "GENDER AND WELL BEING SCAN REPORT",
+  "GROWTH & PRESENTATION REPORT": "GROWTH & PRESENTATION SCAN REPORT",
+  "REASSURANCE SCAN": "REASSURANCE SCAN REPORT",
+  "US ABDOMINAL": "ABDOMINAL ULTRASOUND SCAN REPORT",
+  "US DEEP VEIN THROMBOSIS": "DEEP VENOUS ULTRASOUND SCAN REPORT",
+  "US PELVIC WELLBEING": "PELVIC ULTRASOUND SCAN REPORT",
+  "US TESTICULAR": "TESTICULAR ULTRASOUND SCAN REPORT",
+};
+
+export default function NewReportPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const patientId = searchParams.get("id") || "";
+
+  const patient = mockPatientsData.find((p) => p.id === patientId);
+
+  const [reportType, setReportType] = useState<ReportType>("3D 4D SCAN");
+
+  // Dynamic form state
+  const [formData, setFormData] = useState<Record<string, any>>({});
+
+  // Reset form data when report type changes
+  useEffect(() => {
+    const defaultData = getDefaultDataForReport(reportType);
+    if (reportType === "Booking System Fields" && patient) {
+      const nameParts = patient.name.trim().split(/\s+/);
+      const firstName = nameParts[0] || "";
+      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
+      const middleName = nameParts.length > 2 ? nameParts.slice(1, -1).join(" ") : "";
+
+      setFormData({
+        ...defaultData,
+        patientId: patient.id,
+        firstName,
+        middleName,
+        lastName,
+        dob: patient.dob,
+        gender: patient.gender,
+        email: patient.email,
+        mobile: patient.phone,
+        addressLine1: patient.address,
+        registrationDate: new Date().toISOString().split("T")[0]
+      });
+    } else {
+      setFormData(defaultData);
+    }
+  }, [reportType, patient]);
+
+  const handleInputChange = (field: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveReport = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Map technical report types to display titles for document naming
+    const docTitle = `${REPORT_DISPLAY_TITLES[reportType] || reportType} (PDF)`;
+
+    const newDoc = {
+      id: `DOC-${Math.floor(100 + Math.random() * 900)}`,
+      title: docTitle,
+      type: "Scan" as const,
+      date: new Date().toISOString().split("T")[0],
+      status: "Completed" as const,
+      patientId: patientId
+    };
+
+    try {
+      const storedDocs = JSON.parse(localStorage.getItem("insight_vault_documents") || "[]");
+      localStorage.setItem("insight_vault_documents", JSON.stringify([newDoc, ...storedDocs]));
+    } catch (err) {
+      console.error("Failed to save document to medical vault", err);
+    }
+
+    router.push(`/dashboard/patients/clinical?id=${patientId}`);
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl py-6 px-4 lg:px-0 text-foreground min-h-screen">
+      {/* Header */}
+      <div className="mb-6 overflow-hidden flex items-center justify-between border-b border-black/[.1] pb-4 dark:border-white/[.1]">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-black/15 hover:bg-black/[.05] dark:border-white/[.15] dark:hover:bg-white/[.05] transition-all"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">Create Clinical Report</h1>
+            <p className="text-sm text-foreground/60">
+              Patient: <span className="font-semibold text-foreground">{patient ? patient.name : "Unknown Patient"}</span> ({patientId})
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => router.push(`/dashboard/patients/clinical?id=${patientId}`)}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-y-6 lg:gap-x-0">
+        {/* Left sidebar: Select Report Type */}
+        <div className="lg:col-span-1 flex flex-col lg:sticky lg:top-6 self-start border border-black/[.12] dark:border-white/[.12] lg:rounded-r-none rounded-t-lg lg:rounded-l-lg py-4 pl-4 pr-0 bg-white dark:bg-zinc-900">
+          <label className="text-xs font-bold uppercase tracking-wider text-foreground/60 mb-2 pl-1">Report Type</label>
+          <div className="flex flex-col max-h-[80vh] overflow-y-auto pr-0 thin-scrollbar">
+            {(
+              [
+                "3D 4D SCAN",
+                "ANOMALY SCAN",
+                "Booking System Fields",
+                "EARLY PREGNANCY- NORMAL template",
+                "EARLY PRENANCY - ABNORMAL Template",
+                "GENDER WELL BEING REPORT",
+                "GROWTH & PRESENTATION REPORT",
+                "REASSURANCE SCAN",
+                "US ABDOMINAL",
+                "US DEEP VEIN THROMBOSIS",
+                "US PELVIC WELLBEING",
+                "US TESTICULAR",
+              ] as ReportType[]
+            ).map((type) => {
+              const IconComponent = REPORT_ICONS[type] || FileText;
+              return (
+                <button
+                  type="button"
+                  key={type}
+                  onClick={() => setReportType(type)}
+                  className={`w-full text-left px-3 py-3 text-sm font-medium transition-all flex items-center gap-2.5 border-b border-black/[.08] dark:border-white/[.08] last:border-b-0 ${reportType === type
+                    ? "bg-[#3C43EC]/10 text-[#3C43EC] dark:bg-[#3C43EC]/20 dark:text-blue-400 font-semibold"
+                    : "hover:bg-black/[.03] dark:hover:bg-white/[.03] text-foreground/80"
+                    }`}
+                >
+                  <IconComponent className={`h-4 w-4 shrink-0 ${reportType === type ? 'text-[#3C43EC] dark:text-blue-400' : 'text-foreground/45'}`} />
+                  <span className="truncate">{type}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right side: Dynamic Form */}
+        <div className="lg:col-span-3 border border-black/[.12] dark:border-white/[.12] lg:border-l-0 lg:rounded-l-none rounded-b-lg lg:rounded-r-lg p-6 bg-white dark:bg-zinc-900">
+          <div className="mb-6 border-b border-black/[.1] dark:border-white/[.1] pb-4 flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-foreground/70 uppercase">Report Type</span>
+              <h2 className="text-lg font-bold text-foreground mt-1">{REPORT_DISPLAY_TITLES[reportType] || reportType}</h2>
+            </div>
+            <FileText className="h-5 w-5 text-foreground/45" />
+          </div>
+
+          <form onSubmit={handleSaveReport} className="space-y-6">
+            {renderActiveForm(reportType, formData, handleInputChange)}
+
+            <div className="border-t border-black/[.1] dark:border-white/[.1] pt-6 flex items-center justify-end gap-3">
+              <Button
+                type="submit"
+                variant="filled"
+                icon={Save}
+                className="w-full sm:w-auto"
+              >
+                Save Report
+              </Button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Default states for each report
+function getDefaultDataForReport(type: ReportType): Record<string, any> {
+  switch (type) {
+    case "3D 4D SCAN":
+      return {
+        gestationalAge: "28 weeks 3 days",
+        fetalMovement: "Normal",
+        heartRate: "148",
+        presentation: "Cephalic",
+        volumeQuality: "Excellent",
+        placenta: "Anterior - High",
+        notes: "Excellent visualization of fetal face and extremities. Clear 3D/4D captures saved.",
+      };
+    case "ANOMALY SCAN":
+      return {
+        bpd: "48",
+        hc: "174",
+        ac: "149",
+        fl: "32",
+        cerebellum: "Normal",
+        spine: "Normal",
+        heart: "Normal",
+        kidneys: "Normal",
+        stomach: "Normal",
+        placentaPosition: "Posterior",
+        amnioticFluid: "Normal",
+        summary: "Detailed anomaly scan completed. All fetal biometry falls within normal parameters. Anatomy visualized appears standard with no anomalies detected.",
+      };
+    case "Booking System Fields":
+      return {
+        bookingRef: "BK-9921",
+        referringClinician: "Dr. Sarah Jenkins",
+        serviceRequested: "Obstetric Ultrasound",
+        clinicalIndication: "Routine pregnancy monitoring",
+        specialPrecautions: "None",
+        consentSigned: true,
+      };
+
+    case "EARLY PREGNANCY- NORMAL template":
+      return {
+        gsd: "25",
+        yolkSac: "Visible",
+        crl: "16",
+        gestationalAgeWeeks: "8",
+        gestationalAgeDays: "2",
+        fetalHeartRate: "155",
+        adnexa: "Normal",
+        comments: "Live intrauterine pregnancy. Gestational size is compatible with dates. No subchorionic fluid collection noted.",
+      };
+    case "EARLY PRENANCY - ABNORMAL Template":
+      return {
+        findings: "Subchorionic Hematoma",
+        hematomaSize: "12",
+        crl: "8",
+        heartRate: "110",
+        recommendation: "Rest advised. Re-scan in 7-10 days to monitor hematoma size and fetal growth.",
+        referralUrgency: "Urgent",
+      };
+    case "GENDER WELL BEING REPORT":
+      return {
+        gender: "Female",
+        genderVisibility: "Clear",
+        fetalHeartRate: "142",
+        movement: "Normal",
+        comments: "Fetal gender determined as Female. Genitalia clearly visualized. Fetal movement and cardiac activity are normal.",
+      };
+    case "GROWTH & PRESENTATION REPORT":
+      return {
+        presentation: "Cephalic",
+        placentaLocation: "Fundal",
+        liquorVolume: "Normal",
+        efw: "1850",
+        percentile: "50",
+        comments: "Fetal growth is consistent with gestational age. Presentation is cephalic.",
+      };
+    case "REASSURANCE SCAN":
+      return {
+        fetalHeartbeat: "Present",
+        heartRate: "140",
+        movements: "Normal",
+        gestationalAge: "16 weeks",
+        comments: "Reassurance scan indicates a normal active fetus with strong, regular heartbeat. Parents reassured.",
+      };
+    case "US ABDOMINAL":
+      return {
+        liver: "Normal",
+        gallbladder: "Normal",
+        pancreas: "Normal",
+        spleen: "Normal",
+        rightKidney: "Normal",
+        leftKidney: "Normal",
+        aorta: "Normal",
+        comments: "Upper abdominal ultrasound reveals normal appearance of the scanned organs. No gallstones, hydronephrosis, or abdominal aortic aneurysm detected.",
+      };
+    case "US DEEP VEIN THROMBOSIS":
+      return {
+        leg: "Left Leg",
+        commonFemoralVein: "Compressible",
+        femoralVein: "Compressible",
+        poplitealVein: "Compressible",
+        dvtDiagnosed: "No DVT detected",
+        recommendations: "No ultrasound evidence of deep vein thrombosis in the scanned lower limb.",
+      };
+    case "US PELVIC WELLBEING":
+      return {
+        uterusSize: "75 x 42 x 38 mm",
+        endometrialThickness: "6.5",
+        rightOvary: "Normal",
+        leftOvary: "Normal",
+        pouchOfDouglas: "No free fluid",
+        comments: "Pelvic organs are within normal physiological limits for age and cycle phase. Endometrium is homogeneous.",
+      };
+    case "US TESTICULAR":
+      return {
+        rightTesticle: "Normal",
+        leftTesticle: "Normal",
+        rightEpididymis: "Normal",
+        leftEpididymis: "Normal",
+        hydrocele: "None",
+        comments: "Scrotal ultrasound reveals normal size and echotexure of both testes. No mass, hydrocele, or varicocele identified.",
+      };
+    default:
+      return {};
+  }
+}
+
+// Render form dynamically
+function renderActiveForm(
+  type: ReportType,
+  data: Record<string, any>,
+  onChange: (field: string, value: any) => void
+) {
+  switch (type) {
+    case "3D 4D SCAN":
+      return <ThreeDFourDScanForm data={data} onChange={onChange} />;
+    case "ANOMALY SCAN":
+      return <AnomalyScanForm data={data} onChange={onChange} />;
+    case "Booking System Fields":
+      return <BookingSystemFieldsForm data={data} onChange={onChange} />;
+
+    case "EARLY PREGNANCY- NORMAL template":
+      return <EarlyPregnancyNormalForm data={data} onChange={onChange} />;
+    case "EARLY PRENANCY - ABNORMAL Template":
+      return <EarlyPregnancyAbnormalForm data={data} onChange={onChange} />;
+    case "GENDER WELL BEING REPORT":
+      return <GenderWellBeingForm data={data} onChange={onChange} />;
+    case "GROWTH & PRESENTATION REPORT":
+      return <GrowthPresentationForm data={data} onChange={onChange} />;
+    case "REASSURANCE SCAN":
+      return <ReassuranceScanForm data={data} onChange={onChange} />;
+    case "US ABDOMINAL":
+      return <AbdominalUltrasoundForm data={data} onChange={onChange} />;
+    case "US DEEP VEIN THROMBOSIS":
+      return <DVTUltrasoundForm data={data} onChange={onChange} />;
+    case "US PELVIC WELLBEING":
+      return <PelvicWellbeingForm data={data} onChange={onChange} />;
+    case "US TESTICULAR":
+      return <TesticularUltrasoundForm data={data} onChange={onChange} />;
+    default:
+      return null;
+  }
+}
+
+
+// Generate text presentation of the form fields
+function generateReportSummaryText(type: ReportType, data: Record<string, any>): string {
+  const lines: string[] = [];
+  lines.push(`CLINICAL REPORT TYPE: ${type}`);
+  lines.push(`Date Generated: ${new Date().toLocaleDateString()}`);
+  lines.push(`==========================================`);
+
+  Object.entries(data).forEach(([key, val]) => {
+    if (typeof val === "boolean") {
+      lines.push(`${formatKey(key)}: ${val ? "CONFIRMED/YES" : "NO"}`);
+    } else {
+      lines.push(`${formatKey(key)}: ${val}`);
+    }
+  });
+
+  return lines.join("\n");
+}
+
+function formatKey(key: string): string {
+  const result = key.replace(/([A-Z])/g, " $1");
+  return result.charAt(0).toUpperCase() + result.slice(1);
+}
